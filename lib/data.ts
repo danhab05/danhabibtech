@@ -51,6 +51,22 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    id: "onzman",
+    name: "OnZman",
+    title: "Le comptoir connecté des pharmacies",
+    sector: "Pharmacies d'officine",
+    year: "2026",
+    gain: "1 scan",
+    gainLabel: "pour déposer une ordonnance, sans appli",
+    summary:
+      "Le logiciel onzman.fr, pour les pharmacies : une plaque NFC et un QR code au comptoir. Le patient y dépose son ordonnance ou sa mutuelle, laisse un avis Google et prépare son bilan prévention en 14 langues. Le pharmacien retrouve tout dans son espace pro, avec les documents hébergés en France chez un hébergeur certifié HDS, les entretiens pharmaceutiques et la file d'attente.",
+    before: "Avant, les ordonnances arrivaient par mail ou par photo sur WhatsApp, et les bilans se remplissaient sur papier au comptoir.",
+    features: ["Plaque NFC et QR code", "Documents hébergés HDS", "Bilan prévention en 14 langues", "Entretiens et file d'attente"],
+    technologies: ["React", "Node.js", "AWS", "Stripe"],
+    link: "https://onzman.fr/",
+    screenshot: { src: "/projects/onzman.webp", url: "onzman.fr" },
+  },
+  {
     id: "notreretraite",
     name: "Notre Retraite",
     title: "Simulateurs retraite et courtage",
@@ -81,22 +97,6 @@ export const projects: Project[] = [
     technologies: ["PHP", "Supabase"],
     link: "https://www.blgimmobilier.fr/",
     screenshot: { src: "/projects/blg.webp", url: "blgimmobilier.fr" },
-  },
-  {
-    id: "onzman",
-    name: "OnZman",
-    title: "Le comptoir connecté des pharmacies",
-    sector: "Pharmacies d'officine",
-    year: "2026",
-    gain: "1 scan",
-    gainLabel: "pour déposer une ordonnance, sans appli",
-    summary:
-      "Le logiciel onzman.fr, pour les pharmacies : une plaque NFC et un QR code au comptoir. Le patient y dépose son ordonnance ou sa mutuelle, laisse un avis Google et prépare son bilan prévention en 14 langues. Le pharmacien retrouve tout dans son espace pro, avec les documents hébergés en France chez un hébergeur certifié HDS, les entretiens pharmaceutiques et la file d'attente.",
-    before: "Avant, les ordonnances arrivaient par mail ou par photo sur WhatsApp, et les bilans se remplissaient sur papier au comptoir.",
-    features: ["Plaque NFC et QR code", "Documents hébergés HDS", "Bilan prévention en 14 langues", "Entretiens et file d'attente"],
-    technologies: ["React", "Node.js", "AWS", "Stripe"],
-    link: "https://onzman.fr/",
-    screenshot: { src: "/projects/onzman.webp", url: "onzman.fr" },
   },
   {
     id: "crm",
