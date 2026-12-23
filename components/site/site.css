@@ -386,8 +386,9 @@ html[data-motion] .topbar[data-open] .menu-foot {
   padding: 0.16em 0 0.2em;
   color: var(--ink);
   font-family: var(--font-head);
-  /* Taille calée sur la largeur : le nom occupe presque toute la ligne. */
-  font-size: min(30.5vw, 29rem);
+  /* Taille calée sur la colonne (largeur moins les marges) : le nom occupe toute la ligne sans jamais
+     dépasser, y compris à 320 px, où les marges pèsent plus lourd. « NovaOr » mesure 2,96 fois son corps. */
+  font-size: min((100vw - 2 * var(--gutter)) * 0.336, 29rem);
   font-optical-sizing: none;
   font-variation-settings: "opsz" 76;
   font-weight: 300;
