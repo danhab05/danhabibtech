@@ -96,17 +96,18 @@ html[data-motion] [data-reveal="rise"] {
     transform 1s var(--ease-out) var(--reveal-delay);
 }
 
-/* Image ou bloc dévoilé par un volet qui remonte. */
+/* Image ou bloc dévoilé par un volet qui remonte. Courbe qui décélère : le contenu est presque entièrement
+   visible en un tiers de seconde (une courbe symétrique le laisserait à moitié caché une demi-seconde). */
 html[data-motion] [data-reveal="clip"] {
   clip-path: inset(100% 0 0 0);
-  transition: clip-path 1.1s var(--ease-in-out) var(--reveal-delay);
+  transition: clip-path 1s var(--ease-out) var(--reveal-delay);
 }
 
 /* Filet qui se trace de gauche à droite. */
 html[data-motion] [data-reveal="rule"] {
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 1.1s var(--ease-in-out) var(--reveal-delay);
+  transition: transform 1s var(--ease-out) var(--reveal-delay);
 }
 
 html[data-motion] [data-reveal="fade"][data-in],
@@ -125,11 +126,20 @@ html[data-motion] [data-reveal="rule"][data-in] {
 
 /* --------------------------------------------------------------------------
    Tracés SVG : [data-draw] sur un <path pathLength="1">, piloté par --p.
+   --draw : pour qu'un tracé se dessine plus tôt ou plus vite que la progression de sa scène.
+   --k : posé par le moteur sur les tracés à épaisseur constante (vector-effect: non-scaling-stroke),
+   dont les tirets se comptent en pixels d'écran ; sans lui, un SVG étiré ne se dessinerait pas en entier.
    -------------------------------------------------------------------------- */
 html[data-motion] [data-draw] {
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc((1 - var(--p, 0)) * 1px);
+  stroke-dasharray: var(--k, 1);
+  stroke-dashoffset: calc((1 - var(--draw, var(--p, 0))) * var(--k, 1) * 1px);
 }
+
+/* --------------------------------------------------------------------------
+   Décor qui suit le pointeur : [data-tilt] reçoit --tx et --ty (de -1 à 1, position du pointeur dans la
+   fenêtre), sur ordinateur seulement et tant que l'élément est à l'écran. À chaque usage de dire quoi en
+   faire, sur un enfant et avec une transition (jamais sur l'élément piloté par le défilement lui-même).
+   -------------------------------------------------------------------------- */
 
 /* --------------------------------------------------------------------------
    Boutons magnétiques (pointeur fin) : --mx / --my posés par le moteur.

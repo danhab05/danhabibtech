@@ -67,8 +67,8 @@ html[data-menu] .topbar-inner {
 
 .topbar .brand-dan {
   font-family: var(--font-head);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 400;
   letter-spacing: -0.03em;
 }
 
@@ -121,7 +121,7 @@ html[data-menu] .topbar-inner {
   flex: none;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(243, 244, 246, 0.32);
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
 }
 
@@ -213,10 +213,10 @@ html[data-menu] {
   padding-block: clamp(8px, 1.6vh, 14px);
   border-bottom: 1px solid var(--line);
   font-family: var(--font-head);
-  font-size: clamp(2.25rem, 11.5vw, 4.25rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
+  font-size: clamp(2.5rem, 12.5vw, 4.75rem);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
   overflow: hidden;
 }
 
@@ -248,15 +248,26 @@ html[data-menu] {
   overflow-wrap: anywhere;
 }
 
-.menu-star {
+/* Le motif du logo, en filigrane dans le coin du menu. */
+.menu-art {
   position: absolute;
-  right: -18vw;
-  bottom: -10vw;
-  width: 78vw;
-  max-width: 460px;
-  color: var(--accent);
-  opacity: 0.16;
+  right: -24vw;
+  bottom: -4vw;
+  width: 104vw;
+  max-width: 560px;
   pointer-events: none;
+}
+
+.menu-art ellipse {
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.42;
+}
+
+.menu-art path {
+  fill: var(--gold);
+  opacity: 0.9;
 }
 
 /* Ouverture animée : le panneau s'ouvre en cercle depuis le bouton, les liens montent un à un. */
@@ -297,7 +308,7 @@ html[data-motion] .topbar[data-open] .menu-foot {
 }
 
 /* --------------------------------------------------------------------------
-   Pied de page
+   Pied de page : les liens, puis le nom en très grand traversé par une orbite.
    -------------------------------------------------------------------------- */
 .footer {
   /* Le pied de page est le seul bloc commun à toutes les pages. Si le navigateur le prend comme repère
@@ -305,69 +316,155 @@ html[data-motion] .topbar[data-open] .menu-foot {
      retour arrière n'arrive plus à la bonne hauteur. */
   overflow-anchor: none;
   position: relative;
-  padding: clamp(40px, 6vw, 72px) 0 max(28px, env(safe-area-inset-bottom));
+  padding: clamp(36px, 5vw, 64px) 0 0;
   border-top: 1px solid var(--line);
   background: var(--deep);
   color: var(--muted);
   font-size: var(--fs-small);
+  overflow: clip;
 }
 
 .footer-inner {
-  display: grid;
-  gap: 28px;
   width: min(var(--wrap), 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
 
-.footer .logo {
-  display: inline-flex;
-  justify-self: start;
-  color: var(--ink);
-  font-family: var(--font-head);
-  font-size: clamp(2rem, 6vw, 3.5rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
+.footer-top {
+  display: grid;
+  gap: 4px 32px;
+  align-items: center;
 }
 
-.footer .logo-img {
-  width: auto;
-  height: clamp(64px, 9vw, 96px);
+.footer-mail,
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 500;
+  transition: color 0.4s var(--ease-out-soft);
+}
+
+.footer-mail {
+  justify-self: start;
+  overflow-wrap: anywhere;
 }
 
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 24px;
+  gap: 0 24px;
 }
 
-.footer-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink);
-  font-weight: 500;
+.footer-links .arrow {
+  color: var(--accent);
 }
 
 @media (hover: hover) {
+  .footer-mail:hover,
   .footer-links a:hover {
     color: var(--accent);
   }
 }
 
 @media (min-width: 760px) {
-  .footer-inner {
-    grid-template-columns: 1fr auto;
-    align-items: end;
-  }
-
-  .footer-meta {
-    grid-column: 1;
+  .footer-top {
+    grid-template-columns: 1fr auto auto;
   }
 
   .footer-links {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: end;
+    justify-content: flex-end;
+  }
+}
+
+/* Le nom en très grand : il porte le lien vers l'accueil. */
+.footer-word {
+  position: relative;
+  display: block;
+  margin-top: clamp(20px, 4vw, 56px);
+  padding: 0.16em 0 0.2em;
+  color: var(--ink);
+  font-family: var(--font-head);
+  /* Taille calée sur la largeur : le nom occupe presque toute la ligne. */
+  font-size: min(30.5vw, 29rem);
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 76;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 0.82;
+  text-align: center;
+  white-space: nowrap;
+}
+
+[data-brand="dan"] .footer-word {
+  font-size: min(21vw, 20rem);
+}
+
+.footer-part.em {
+  /* L'italique penche à droite : on lui rend un peu d'air, sans décaler le reste. */
+  padding-right: 0.04em;
+  letter-spacing: -0.05em;
+}
+
+[data-brand="dan"] .footer-part + .footer-part {
+  margin-left: 0.2em;
+}
+
+.footer-letter {
+  display: inline-block;
+}
+
+.footer-orbit {
+  position: absolute;
+  top: 6%;
+  left: -3%;
+  width: 106%;
+  height: 86%;
+  overflow: visible;
+  pointer-events: none;
+  rotate: -4deg;
+}
+
+.footer-orbit path {
+  stroke: var(--gold);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.footer-star {
+  position: absolute;
+  top: 13%;
+  right: 1.5%;
+  width: 0.13em;
+  height: 0.13em;
+  color: var(--gold);
+}
+
+/* Les lettres montent une à une à mesure que le pied de page entre ; l'orbite se trace, l'étoile s'allume. */
+html[data-motion] .footer-letter {
+  --t: clamp(0, calc(var(--p, 0) * 2.2 - var(--i) * 0.11), 1);
+  transform: translate3d(0, calc((1 - var(--t)) * 46%), 0);
+  opacity: calc(0.12 + var(--t) * 0.88);
+}
+
+html[data-motion] .footer-orbit path {
+  --draw: clamp(0, calc(var(--p, 0) * 1.5 - 0.35), 1);
+}
+
+html[data-motion] .footer-star {
+  opacity: clamp(0, calc(var(--p, 0) * 6 - 5), 1);
+  transform: scale(calc(0.4 + clamp(0, calc(var(--p, 0) * 6 - 5), 1) * 0.6));
+}
+
+@media (hover: hover) {
+  .footer-word .footer-part.em {
+    transition: color 0.5s var(--ease-out-soft);
+  }
+
+  .footer-word:hover .footer-part.em {
+    color: var(--accent-2);
   }
 }

@@ -8,59 +8,80 @@
 :root {
   color-scheme: dark;
 
-  /* Couleurs : noir profond, encre claire, or du logo. */
+  /* Couleurs : noir du thème, ivoire, or du logo. */
   --bg: #121315;
   --deep: #0b0c0e;
-  --surface: #1a1c20;
-  --surface-2: #22252a;
-  --ink: #f3f4f6;
-  --ink-2: #c9ccd3;
-  --muted: #8f949e;
-  --line: #2b2e34;
+  --surface: #1a1b1e;
+  --surface-2: #232528;
+  --ink: #f3eee4;
+  --ink-2: #d3cdc1;
+  --muted: #9d978c;
+  --line: rgba(243, 238, 228, 0.14);
+  --line-strong: rgba(243, 238, 228, 0.28);
   --accent: #d8ab55;
-  --accent-2: #f0cf8a;
-  --accent-soft: rgba(216, 171, 85, 0.18);
+  --accent-2: #f0d091;
+  --accent-soft: rgba(216, 171, 85, 0.16);
+  --gold: #d8ab55;
   --on-accent: #17130a;
   --on-light: #121315;
   --warm: #ff8a5c;
   --green: #3ecf8e;
   --green-soft: rgba(62, 207, 142, 0.14);
-  /* Section claire : papier ivoire, encre noire, or foncé lisible. */
+  /* Section claire : papier ivoire, encre noire, or bruni (lisible sur clair). */
   --paper: #efe9dc;
-  --paper-2: #e4dccb;
+  --paper-2: #e6dfcf;
   --paper-ink: #15161a;
-  --paper-muted: #5d5a52;
-  --paper-line: #cfc6b2;
-  --paper-accent: #7d5d17;
+  --paper-ink-2: #3a3a36;
+  --paper-muted: #5c584f;
+  --paper-line: rgba(21, 22, 26, 0.16);
+  --paper-line-strong: rgba(21, 22, 26, 0.32);
+  --paper-accent: #7a5718;
 
   /* Polices (variables posées par next/font dans app/layout.tsx). */
   --font-body: var(--font-sans), system-ui, sans-serif;
-  --font-head: var(--font-display), var(--font-sans), system-ui, sans-serif;
-  --font-accent: var(--font-serif), "Times New Roman", serif;
+  --font-head: var(--font-display), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-code: ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Échelle fluide, de 344 px à 1920 px. */
-  --fs-hero: clamp(2.5rem, 0.95rem + 7.1vw, 7.75rem);
-  --fs-h2: clamp(2rem, 1.25rem + 3.5vw, 4.75rem);
-  --fs-h3: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
-  --fs-lead: clamp(1.0625rem, 0.98rem + 0.4vw, 1.375rem);
-  --fs-body: clamp(1rem, 0.97rem + 0.14vw, 1.0625rem);
-  --fs-small: 0.875rem;
+  /* Échelle fluide, de 344 px (Fold fermé) à 1920 px. */
+  --fs-hero: min(clamp(2.75rem, 0.9rem + 7.7vw, 9rem), 17svh);
+  --fs-h2: clamp(2.25rem, 1.2rem + 4.4vw, 6rem);
+  --fs-name: clamp(2.25rem, 1.4rem + 3.6vw, 5.25rem);
+  --fs-figure: clamp(4rem, 2rem + 9vw, 11rem);
+  --fs-statement: clamp(1.75rem, 1.1rem + 2.9vw, 4.25rem);
+  --fs-h3: clamp(1.375rem, 1.2rem + 0.8vw, 2.125rem);
+  --fs-lead: clamp(1.0625rem, 0.99rem + 0.36vw, 1.375rem);
+  --fs-body: clamp(1rem, 0.96rem + 0.16vw, 1.125rem);
+  --fs-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
   --fs-label: 0.75rem;
 
   /* Mise en page */
-  --gutter: clamp(16px, 4.2vw, 48px);
-  --wrap: 1280px;
-  --section: clamp(72px, 11vw, 168px);
-  --radius: 20px;
-  --radius-lg: clamp(20px, 2.6vw, 36px);
+  --gutter: clamp(18px, 4.4vw, 72px);
+  --wrap: 1520px;
+  --section: clamp(84px, 11vw, 184px);
+  --block: clamp(36px, 5vw, 80px);
+  --radius: 14px;
+  --radius-lg: clamp(22px, 3vw, 44px);
   --header-h: 64px;
 }
 
 @media (min-width: 900px) {
   :root {
-    --header-h: 80px;
+    --header-h: 84px;
   }
+}
+
+/* Bloc clair : les mêmes composants y prennent l'encre noire et l'or bruni. */
+.on-paper {
+  color-scheme: light;
+  --ink: var(--paper-ink);
+  --ink-2: var(--paper-ink-2);
+  --muted: var(--paper-muted);
+  --line: var(--paper-line);
+  --line-strong: var(--paper-line-strong);
+  --accent: var(--paper-accent);
+  --accent-soft: rgba(122, 87, 24, 0.14);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 *,
@@ -83,7 +104,7 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--fs-body);
-  line-height: 1.55;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -166,35 +187,61 @@ h1,
 h2,
 h3 {
   font-family: var(--font-head);
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-optical-sizing: auto;
+  font-weight: 330;
+  letter-spacing: -0.028em;
   line-height: 1.02;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--fs-hero);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  font-weight: 300;
+  line-height: 0.97;
+  letter-spacing: -0.04em;
 }
 
 h2 {
   font-size: var(--fs-h2);
 }
 
-h3 {
-  font-size: var(--fs-h3);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+/* Fraunces change de dessin avec le corps : au-delà de 72 px, sa coupe d'affiche a des déliés de moins d'un
+   pixel (illisibles sur un écran ordinaire). On fige donc la taille optique à 72 dès que le texte la dépasse ;
+   en dessous, le réglage automatique reste le plus lisible. */
+@media (min-width: 1200px) {
+  h1,
+  h2 {
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 72;
+  }
 }
 
-/* Mot ou groupe de mots mis en avant dans un titre : sérif italique doré. */
-.em {
-  font-family: var(--font-accent);
-  font-style: italic;
+/* Même réglage pour tout grand texte en sérif (chiffres, noms) de plus de 72 px de corps. */
+.display {
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 72;
+}
+
+h3 {
+  font-size: var(--fs-h3);
   font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+}
+
+/* Mot ou groupe de mots mis en avant dans un titre : italique doré. */
+.em {
+  font-style: italic;
   letter-spacing: -0.02em;
   color: var(--accent);
+}
+
+/* Texte en sérif hors des titres : noms, chiffres, phrases mises en exergue. */
+.serif {
+  font-family: var(--font-head);
+  font-optical-sizing: auto;
+  font-weight: 330;
+  letter-spacing: -0.02em;
 }
 
 .wrap {
@@ -296,7 +343,7 @@ h3 {
 }
 
 .btn-outline {
-  border-color: rgba(243, 244, 246, 0.32);
+  border-color: var(--line-strong);
   background: transparent;
   color: var(--ink);
 }
@@ -452,13 +499,16 @@ h3 {
    Page introuvable
    -------------------------------------------------------------------------- */
 .not-found {
+  position: relative;
   display: grid;
   align-items: center;
   min-height: 100svh;
   padding: calc(var(--header-h) + 48px) 0 96px;
+  overflow: clip;
 }
 
 .not-found .wrap {
+  position: relative;
   display: grid;
   gap: 24px;
   justify-items: start;
@@ -469,9 +519,46 @@ h3 {
   max-width: 14ch;
 }
 
+/* Le motif de la marque, en filigrane : sur téléphone il passe derrière le haut du texte. */
+.not-found-art {
+  position: absolute;
+  top: calc(var(--header-h) - 6vw);
+  right: -34vw;
+  width: 118vw;
+  pointer-events: none;
+}
+
+.not-found-art ellipse {
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.4;
+}
+
+.not-found-art path {
+  fill: var(--gold);
+}
+
+@media (min-width: 900px) {
+  .not-found-art {
+    top: 50%;
+    right: max(-6vw, -120px);
+    width: min(56vw, 86vh, 820px);
+    transform: translateY(-50%);
+  }
+}
+
 .not-found-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 12px;
+}
+
+/* Flèche dessinée (components/Arrow.tsx) : à la taille du texte, calée sur sa ligne. */
+.arrow {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Serif, Inter } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import "@/components/motion/motion.css";
 import "@/components/mock.css";
@@ -7,19 +7,15 @@ import MotionRoot from "@/components/motion/MotionRoot";
 import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
 
-const display = Bricolage_Grotesque({
+/**
+ * Sérif des titres, des noms de projets et des grands chiffres : il prolonge les capitales à
+ * empattements du logo. Police variable (graisse et taille optique), romain et italique.
+ */
+const display = Fraunces({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
   variable: "--font-display",
-  display: "swap",
-});
-
-/** Sérif italique des mots mis en avant dans les titres. */
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["italic"],
-  variable: "--font-serif",
   display: "swap",
 });
 
@@ -110,7 +106,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${display.variable} ${sans.variable} ${serif.variable}`}
+      className={`${display.variable} ${sans.variable}`}
       suppressHydrationWarning
     >
       <head>

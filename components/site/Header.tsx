@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Logo from "@/components/Logo";
+import { STAR } from "@/components/Star";
 import { SITE } from "@/lib/data";
 import "./site.css";
 
@@ -102,11 +103,20 @@ export default function Header() {
             {SITE.email}
           </a>
         </p>
-        <svg className="menu-star" viewBox="0 0 100 100" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M50 0C52 32 68 48 100 50 68 52 52 68 50 100 48 68 32 52 0 50 32 48 48 32 50 0Z"
-          />
+        <svg
+          className="menu-art"
+          viewBox="0 0 400 400"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <g transform="rotate(-24 200 200)">
+            <ellipse cx="200" cy="200" rx="190" ry="70" />
+          </g>
+          <g transform="rotate(38 200 200)">
+            <ellipse cx="200" cy="200" rx="160" ry="54" />
+          </g>
+          <path d={STAR} transform="translate(200 200) scale(30)" />
         </svg>
       </div>
     </header>

@@ -108,6 +108,8 @@ type Options = {
 
 const COVER_MS = 620;
 const REVEAL_MS = 760;
+/** Un élément se révèle quand son haut passe au-dessus de cette fraction de la hauteur de l'écran. */
+const REVEAL_LINE = 0.92;
 
 /** Les adresses gérées par l'application (le reste — fichiers, API — suit le lien normalement). */
 const isPage = (pathname: string) => pathname === "/" || pathname.startsWith("/projets/");
@@ -153,8 +155,83 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
 
   let measured: HTMLElement[] = [];
 
+  /* ---------- Décor qui suit le pointeur : [data-tilt] → --tx, --ty (de -1 à 1) ---------- */
+  const tilted = new Set<HTMLElement | SVGElement>();
+  const tiltObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const el = entry.target as HTMLElement | SVGElement;
+      if (entry.isIntersecting) tilted.add(el);
+      else tilted.delete(el);
+    }
+  });
+  cleanups.push(() => tiltObserver.disconnect());
+  const untilt = () => {
+    for (const el of tilted) {
+      el.style.removeProperty("--tx");
+      el.style.removeProperty("--ty");
+    }
+  };
+
+  /* ---------- Tracés SVG : [data-draw] ---------- */
+  let draws: SVGGeometryElement[] = [];
+  /**
+   * Un tracé à épaisseur constante (vector-effect: non-scaling-stroke) est dessiné dans le repère de
+   * l'écran : ses tirets se comptent en pixels d'écran, alors que pathLength="1" reste rapporté à la
+   * longueur du tracé dans son propre repère. Dès que le SVG est agrandi, réduit ou étiré, « 1 » ne
+   * couvre plus exactement le tracé (un SVG étiré de 35 % ne se dessine qu'aux trois quarts).
+   * On donne donc au CSS le rapport des deux longueurs (--k) : le tracé se dessine juste, quelle que
+   * soit la taille du SVG.
+   */
+  const drawFit = new WeakMap<SVGGeometryElement, { key: string; k: string }>();
+  const fitDraws = () => {
+    for (const el of draws) {
+      let k = "1";
+      if (getComputedStyle(el).getPropertyValue("vector-effect") === "non-scaling-stroke") {
+        const m = el.getCTM();
+        const key = m ? `${m.a} ${m.b} ${m.c} ${m.d}` : "";
+        const known = drawFit.get(el);
+        if (known && known.key === key) {
+          k = known.k;
+        } else {
+          // Un tracé non affiché (display: none) n'a pas de longueur dans certains navigateurs.
+          let length = 0;
+          try {
+            length = el.getTotalLength();
+          } catch {
+            length = 0;
+          }
+          if (length > 0 && m) {
+            // Les deux longueurs sont mesurées de la même façon (somme de cordes) : l'erreur d'échantillonnage
+            // s'annule dans le rapport. Le léger surplus (0,2 %) garantit qu'une boucle se ferme et qu'un tracé
+            // à zéro ne laisse rien paraître.
+            const STEPS = 128;
+            let onScreen = 0;
+            let inUserSpace = 0;
+            let last: DOMPoint | null = null;
+            for (let i = 0; i <= STEPS; i++) {
+              const pt = el.getPointAtLength((length * i) / STEPS);
+              if (last) {
+                const dx = pt.x - last.x;
+                const dy = pt.y - last.y;
+                inUserSpace += Math.hypot(dx, dy);
+                onScreen += Math.hypot(dx * m.a + dy * m.c, dx * m.b + dy * m.d);
+              }
+              last = pt;
+            }
+            if (onScreen > 0 && inUserSpace > 0) {
+              k = String(Math.ceil((onScreen / inUserSpace) * 1.002 * 10000) / 10000);
+            }
+          }
+          drawFit.set(el, { key, k });
+        }
+      }
+      if (el.style.getPropertyValue("--k") !== k) el.style.setProperty("--k", k);
+    }
+  };
+
   const measure = () => {
     viewport = probe.offsetHeight || html.clientHeight;
+    fitDraws();
     // 1. [data-measure] : dimensions utiles au CSS (--w, --h, et --sw la largeur du contenu défilable).
     const sizes = measured.map(
       (el) => [`${el.offsetWidth}px`, `${el.offsetHeight}px`, `${el.scrollWidth}px`] as const,
@@ -207,6 +284,7 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
       s.start = start;
       s.end = end;
     });
+    markReveals();
     html.removeAttribute("data-measuring");
     lastY = -1;
   };
@@ -238,11 +316,32 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
         s.el.toggleAttribute("data-live", live);
       }
     }
+    // Révélations : ce que le bas de l'écran a dépassé est montré dans la même image que le défilement.
+    // (L'observateur d'intersection fait le même travail, mais il peut répondre une ou plusieurs images
+    // plus tard sur une machine chargée : un titre resterait caché alors qu'il est déjà à l'écran.)
+    if (revealMarks.length) {
+      const line = y + viewport * REVEAL_LINE;
+      let kept = 0;
+      for (const mark of revealMarks) {
+        if (mark.top > line) revealMarks[kept++] = mark;
+        else if (pending.has(mark.el)) reveal(mark.el);
+      }
+      revealMarks.length = kept;
+    }
     if (pending.size && y >= maxScroll - 4) revealVisible();
   };
 
   /* ---------- Révélations à l'entrée dans l'écran : [data-reveal] → [data-in] ---------- */
   const pending = new Set<Element>();
+  /** Position d'origine (dans le document) de chaque élément encore à révéler. */
+  let revealMarks: { el: Element; top: number }[] = [];
+  const markReveals = () => {
+    // Un élément sans boîte (masqué, ou dans un <details> fermé) n'a pas de position : il reste à
+    // l'observateur, qui le révélera quand il s'affichera.
+    revealMarks = [...pending]
+      .filter((el) => el.getClientRects().length > 0)
+      .map((el) => ({ el, top: documentTop(el) }));
+  };
   const reveal = (el: Element) => {
     el.setAttribute("data-in", "");
     pending.delete(el);
@@ -252,7 +351,7 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
     (entries) => {
       for (const entry of entries) if (entry.isIntersecting) reveal(entry.target);
     },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.01 },
+    { rootMargin: `0px 0px -${Math.round((1 - REVEAL_LINE) * 100)}% 0px`, threshold: 0.01 },
   );
   cleanups.push(() => observer.disconnect());
   /** Tout en bas de page, un élément peut ne jamais dépasser le seuil : on révèle ce qui est à l'écran. */
@@ -299,6 +398,9 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
       pending.add(el);
       observer.observe(el);
     });
+    html.setAttribute("data-measuring", "");
+    markReveals();
+    html.removeAttribute("data-measuring");
     // Le garde-fou a déjà tout montré (démarrage lent) : ce qui est à l'écran reste en place.
     if (instant) revealVisible();
   };
@@ -324,6 +426,16 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
       });
 
     measured = [...document.querySelectorAll<HTMLElement>("[data-measure]")];
+    tiltObserver.disconnect();
+    tilted.clear();
+    if (fine) {
+      document
+        .querySelectorAll<HTMLElement | SVGElement>("[data-tilt]")
+        .forEach((el) => tiltObserver.observe(el));
+    }
+    draws = [...document.querySelectorAll<SVGGeometryElement>("[data-draw]")].filter(
+      (el) => typeof el.getTotalLength === "function",
+    );
     scrubs = [...document.querySelectorAll<HTMLElement | SVGElement>("[data-scrub]")].map(
       (el) => ({
         el,
@@ -420,6 +532,14 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
           magnet.style.setProperty("--mx", `${x.toFixed(1)}px`);
           magnet.style.setProperty("--my", `${y.toFixed(1)}px`);
         }
+        if (tilted.size) {
+          const tx = ((event.clientX / window.innerWidth) * 2 - 1).toFixed(3);
+          const ty = ((event.clientY / window.innerHeight) * 2 - 1).toFixed(3);
+          for (const el of tilted) {
+            el.style.setProperty("--tx", tx);
+            el.style.setProperty("--ty", ty);
+          }
+        }
         if (cursor) {
           cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
           if (!cursorShown) {
@@ -441,6 +561,7 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
     );
     const hide = () => {
       release();
+      untilt();
       cursorShown = false;
       cursor?.removeAttribute("data-on");
     };
