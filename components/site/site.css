@@ -1,0 +1,479 @@
+/* ==========================================================================
+   En-tête, menu plein écran (petit écran) et pied de page.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   En-tête
+   -------------------------------------------------------------------------- */
+.topbar {
+  position: fixed;
+  z-index: 60;
+  inset: 0 0 auto 0;
+  height: var(--header-h);
+}
+
+.topbar-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 24px);
+  height: 100%;
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  transition:
+    transform 0.6s var(--ease-out),
+    background-color 0.4s linear,
+    border-color 0.4s linear;
+}
+
+/* Animations actives : l'en-tête est transparent en haut de page, se voile ensuite,
+   s'efface quand on descend et revient dès qu'on remonte. */
+html[data-motion] .topbar-inner {
+  border-color: transparent;
+  background: transparent;
+}
+
+html[data-motion][data-scrolled] .topbar-inner {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: rgba(14, 15, 17, 0.9);
+}
+
+html[data-motion][data-scrolled][data-dir="down"]:not([data-menu]) .topbar-inner {
+  transform: translate3d(0, -102%, 0);
+}
+
+/* Le clavier ramène toujours l'en-tête. */
+html[data-motion] .topbar:focus-within .topbar-inner {
+  transform: none;
+}
+
+html[data-menu] .topbar-inner {
+  border-color: transparent;
+  background: transparent;
+}
+
+.topbar .logo {
+  display: inline-flex;
+  align-items: center;
+  margin-right: auto;
+  min-height: 44px;
+}
+
+.topbar .logo-img {
+  width: auto;
+  height: 44px;
+}
+
+.topbar .brand-dan {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.topnav {
+  display: none;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 36px);
+  margin-right: clamp(8px, 1.6vw, 24px);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.topnav a {
+  position: relative;
+  padding-block: 12px;
+  color: var(--ink-2);
+  transition: color 0.3s linear;
+}
+
+.topnav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 6px 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.6s var(--ease-in-out);
+}
+
+@media (hover: hover) {
+  .topnav a:hover {
+    color: var(--ink);
+  }
+
+  .topnav a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+.topbar-cta {
+  flex: none;
+}
+
+.menu-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.menu-toggle span {
+  position: absolute;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.menu-toggle span:first-child {
+  transform: translateY(-3.5px);
+}
+
+.menu-toggle span:last-child {
+  transform: translateY(3.5px);
+}
+
+.menu-toggle[aria-expanded="true"] span:first-child {
+  transform: rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] span:last-child {
+  transform: rotate(-45deg);
+}
+
+/* Contraste forcé (Windows) : les fonds sont effacés, les barres du bouton gardent la couleur du texte. */
+@media (forced-colors: active) {
+  .menu-toggle span {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .topnav {
+    display: flex;
+  }
+
+  .menu-toggle,
+  .menu {
+    display: none !important;
+  }
+
+  .topbar .logo-img {
+    height: 52px;
+  }
+}
+
+/* Très petit écran : le logo, le bouton Contact et le menu tiennent sur une ligne. */
+@media (max-width: 359px) {
+  .topbar-cta {
+    padding-inline: 16px;
+  }
+
+  .topbar .logo-img {
+    height: 40px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Menu plein écran (sous 900 px)
+   -------------------------------------------------------------------------- */
+.menu {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: calc(var(--header-h) + clamp(16px, 5vh, 48px)) var(--gutter) max(28px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--deep);
+  visibility: hidden;
+}
+
+.topbar[data-open] .menu {
+  visibility: visible;
+}
+
+html[data-menu] {
+  overflow: hidden;
+}
+
+.menu-nav {
+  display: grid;
+}
+
+.menu-nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-block: clamp(8px, 1.6vh, 14px);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-head);
+  font-size: clamp(2.5rem, 12.5vw, 4.75rem);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  overflow: hidden;
+}
+
+.menu-nav small {
+  flex: none;
+  width: 2.2em;
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.menu-nav span {
+  display: block;
+}
+
+.menu-foot {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.menu-foot a {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Le motif du logo, en filigrane dans le coin du menu. */
+.menu-art {
+  position: absolute;
+  right: -24vw;
+  bottom: -4vw;
+  width: 104vw;
+  max-width: 560px;
+  pointer-events: none;
+}
+
+.menu-art ellipse {
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.42;
+}
+
+.menu-art path {
+  fill: var(--gold);
+  opacity: 0.9;
+}
+
+/* Ouverture animée : le panneau s'ouvre en cercle depuis le bouton, les liens montent un à un. */
+html[data-motion] .menu {
+  clip-path: circle(0 at calc(100% - var(--gutter) - 22px) calc(var(--header-h) / 2));
+  transition:
+    clip-path 0.75s var(--ease-in-out),
+    visibility 0s linear 0.75s;
+}
+
+html[data-motion] .topbar[data-open] .menu {
+  clip-path: circle(150vmax at calc(100% - var(--gutter) - 22px) calc(var(--header-h) / 2));
+  transition:
+    clip-path 0.9s var(--ease-in-out),
+    visibility 0s;
+}
+
+html[data-motion] .menu-nav span,
+html[data-motion] .menu-nav small {
+  transform: translate3d(0, 115%, 0);
+  transition: transform 0.5s var(--ease-in-out);
+}
+
+html[data-motion] .topbar[data-open] .menu-nav span,
+html[data-motion] .topbar[data-open] .menu-nav small {
+  transform: none;
+  transition: transform 0.9s var(--ease-out) calc(0.22s + var(--i, 0) * 0.07s);
+}
+
+html[data-motion] .menu-foot {
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+
+html[data-motion] .topbar[data-open] .menu-foot {
+  opacity: 1;
+  transition: opacity 0.6s linear 0.6s;
+}
+
+/* --------------------------------------------------------------------------
+   Pied de page : les liens, puis le nom en très grand traversé par une orbite.
+   -------------------------------------------------------------------------- */
+.footer {
+  /* Le pied de page est le seul bloc commun à toutes les pages. Si le navigateur le prend comme repère
+     (ancrage de défilement) quand une page en remplace une autre, il cale la nouvelle page dessus et le
+     retour arrière n'arrive plus à la bonne hauteur. */
+  overflow-anchor: none;
+  position: relative;
+  padding: clamp(36px, 5vw, 64px) 0 0;
+  border-top: 1px solid var(--line);
+  background: var(--deep);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  overflow: clip;
+}
+
+.footer-inner {
+  width: min(var(--wrap), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.footer-top {
+  display: grid;
+  gap: 4px 32px;
+  align-items: center;
+}
+
+.footer-mail,
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 500;
+  transition: color 0.4s var(--ease-out-soft);
+}
+
+.footer-mail {
+  justify-self: start;
+  overflow-wrap: anywhere;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.footer-links .arrow {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .footer-mail:hover,
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+}
+
+@media (min-width: 760px) {
+  .footer-top {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .footer-links {
+    justify-content: flex-end;
+  }
+}
+
+/* Le nom en très grand : il porte le lien vers l'accueil. */
+.footer-word {
+  position: relative;
+  display: block;
+  margin-top: clamp(20px, 4vw, 56px);
+  padding: 0.16em 0 0.2em;
+  color: var(--ink);
+  font-family: var(--font-head);
+  /* Taille calée sur la colonne (largeur moins les marges) : le nom occupe toute la ligne sans jamais
+     dépasser, y compris à 320 px, où les marges pèsent plus lourd. « NovaOr » mesure 2,96 fois son corps. */
+  font-size: min((100vw - 2 * var(--gutter)) * 0.336, 29rem);
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 76;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 0.82;
+  text-align: center;
+  white-space: nowrap;
+}
+
+[data-brand="dan"] .footer-word {
+  font-size: min(21vw, 20rem);
+}
+
+.footer-part.em {
+  /* L'italique penche à droite : on lui rend un peu d'air, sans décaler le reste. */
+  padding-right: 0.04em;
+  letter-spacing: -0.05em;
+}
+
+[data-brand="dan"] .footer-part + .footer-part {
+  margin-left: 0.2em;
+}
+
+.footer-letter {
+  display: inline-block;
+}
+
+.footer-orbit {
+  position: absolute;
+  top: 6%;
+  left: -3%;
+  width: 106%;
+  height: 86%;
+  overflow: visible;
+  pointer-events: none;
+  rotate: -4deg;
+}
+
+.footer-orbit path {
+  stroke: var(--gold);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.footer-star {
+  position: absolute;
+  top: 13%;
+  right: 1.5%;
+  width: 0.13em;
+  height: 0.13em;
+  color: var(--gold);
+}
+
+/* Les lettres montent une à une à mesure que le pied de page entre ; l'orbite se trace, l'étoile s'allume. */
+html[data-motion] .footer-letter {
+  --t: clamp(0, calc(var(--p, 0) * 2.2 - var(--i) * 0.11), 1);
+  transform: translate3d(0, calc((1 - var(--t)) * 46%), 0);
+  opacity: calc(0.12 + var(--t) * 0.88);
+}
+
+html[data-motion] .footer-orbit path {
+  --draw: clamp(0, calc(var(--p, 0) * 1.5 - 0.35), 1);
+}
+
+html[data-motion] .footer-star {
+  opacity: clamp(0, calc(var(--p, 0) * 6 - 5), 1);
+  transform: scale(calc(0.4 + clamp(0, calc(var(--p, 0) * 6 - 5), 1) * 0.6));
+}
+
+@media (hover: hover) {
+  .footer-word .footer-part.em {
+    transition: color 0.5s var(--ease-out-soft);
+  }
+
+  .footer-word:hover .footer-part.em {
+    color: var(--accent-2);
+  }
+}

@@ -1,0 +1,568 @@
+/* ==========================================================================
+   Contact — le dernier temps fort avant le pied de page.
+   Repos : le titre en très grand, pris dans une grande orbite inclinée ; l'étoile est posée dessus,
+   juste après « projet ».
+   Défilement (une seule idée) : l'étoile fait le tour du titre et laisse le trait derrière elle ;
+   elle revient à son point de départ quand l'orbite est fermée.
+   Formulaire : des champs soulignés d'un filet, sans boîte ; le filet passe à l'or au focus.
+   ========================================================================== */
+
+.contact {
+  /* Corps du titre. L'orbite se mesure en corps de titre : son extrémité droite est à 5,18 corps du bord
+     gauche du titre, elle reste donc à l'écran à toutes les largeurs (elle déborde à gauche, c'est voulu). */
+  --ts: min(calc((100vw - 2 * var(--gutter)) / 5.2), 9.25rem);
+  /* Place laissée sous le titre : l'arc bas de l'orbite y passe (0,64 corps sous le titre), au-dessus du texte. */
+  --under-title: calc(var(--ts) * 0.78);
+  --field-h: 52px;
+  --field-gap: 10px;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(24px, 8vw, 124px) 0 clamp(48px, 9vw, 136px);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.contact::before {
+  /* Halo doré très léger derrière le titre. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(58% 50% at 26% 30%, rgba(216, 171, 85, 0.08), transparent 72%);
+  pointer-events: none;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "top"
+    "info"
+    "form";
+}
+
+.contact-top {
+  grid-area: top;
+}
+
+.contact-info {
+  grid-area: info;
+  margin-top: var(--under-title);
+}
+
+.contact-form,
+.contact-done {
+  grid-area: form;
+  margin-top: 28px;
+}
+
+/* --------------------------------------------------------------------------
+   Titre et orbite
+   -------------------------------------------------------------------------- */
+.contact-top > .label {
+  margin-bottom: clamp(16px, 1.7vw, 24px);
+}
+
+.contact-head {
+  position: relative;
+}
+
+.contact-title {
+  /* Deux lignes, toujours : « Parlons de » / « votre projet ». */
+  max-width: 5.9em;
+  font-size: var(--ts);
+  font-weight: 310;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* Ellipse de 6,4 × 2,8 corps (demi-axes 3,2 et 1,4), centrée sur le titre, penchée de 7°.
+   Elle traverse franchement le « P », passe au-dessus de la première ligne et sous la fin de « projet ». */
+.contact-orbit {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--ts) * -0.2);
+  left: calc(var(--ts) * -1.2);
+  width: calc(var(--ts) * 6.4);
+  height: calc(var(--ts) * 2.8);
+  rotate: -7deg;
+  pointer-events: none;
+}
+
+.contact-orbit-line {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.contact-orbit-line path {
+  stroke: var(--gold);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+/* L'étoile : placée depuis le centre de l'ellipse sur le point de départ du tracé (30° après le sommet droit),
+   c'est-à-dire à droite de « projet », à mi-hauteur des lettres. */
+.contact-star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--ts) * 0.42);
+  height: calc(var(--ts) * 0.42);
+  margin: calc(var(--ts) * -0.21) 0 0 calc(var(--ts) * -0.21);
+  translate: calc(var(--ts) * 2.7713) calc(var(--ts) * 0.7);
+  rotate: 7deg;
+  color: var(--gold);
+}
+
+/* --------------------------------------------------------------------------
+   Texte d'introduction et contacts directs
+   -------------------------------------------------------------------------- */
+.contact-lead {
+  max-width: 30em;
+  text-wrap: pretty;
+}
+
+.contact-direct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(14px, 4vw, 56px);
+  margin-top: clamp(18px, 2.4vw, 34px);
+  border-block: 1px solid var(--line);
+}
+
+.contact-channel {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 11px 0;
+}
+
+.contact-channel-label {
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.contact-channel-value {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.contact-channel-value::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.contact-hours {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* Une heure ne se coupe pas entre le nombre et son unité (« 24 h », « 8 h – 20 h »). */
+.contact-nb {
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Formulaire : champs à filet
+   -------------------------------------------------------------------------- */
+.contact-form {
+  display: grid;
+  align-content: start;
+  gap: var(--field-gap);
+  /* Les champs vont par deux quand le formulaire est assez large (voir @container plus bas). */
+  container-type: inline-size;
+}
+
+/* L'attribut « hidden » doit l'emporter sur la grille (formulaire masqué après l'envoi). */
+.contact-form[hidden] {
+  display: none;
+}
+
+.contact .field-row {
+  display: grid;
+  gap: var(--field-gap) clamp(20px, 2.4vw, 36px);
+}
+
+.contact .field {
+  position: relative;
+  display: grid;
+}
+
+/* Libellé en petites capitales, posé dans le haut du champ : toute la hauteur du bloc est cliquable. */
+.contact .field label {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 18px;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.contact .field-opt {
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
+.contact .field input,
+.contact .field select,
+.contact .field textarea {
+  width: 100%;
+  min-height: var(--field-h);
+  margin: 0;
+  padding: 22px 0 7px;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  appearance: none;
+}
+
+/* Le filet doré du focus (il double le contour du socle, qui reste en place). */
+.contact .field::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.contact .field:focus-within::after {
+  transform: none;
+}
+
+.contact .field:focus-within label {
+  color: var(--accent);
+}
+
+.contact .field input:focus-visible,
+.contact .field select:focus-visible,
+.contact .field textarea:focus-visible {
+  border-radius: 0;
+}
+
+/* Liste : chevron en deux traits fins, comme le signe des questions. */
+.contact .field-select::before {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 19px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--ink-2);
+  border-bottom: 1.5px solid var(--ink-2);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.contact .field select {
+  padding-right: 28px;
+  cursor: pointer;
+}
+
+.contact .field select:has(option[value=""]:checked) {
+  color: var(--muted);
+}
+
+.contact .field option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Message : le libellé reste au-dessus (le texte saisi ne défile jamais dessous). */
+/* Zone de texte : le libellé reste au-dessus (le texte saisi défile, il ne doit pas passer dessous).
+   Il s'écarte de 8 px : le contour de focus du socle (2 px, décalé de 4 px) passe sous lui, pas dedans. */
+.contact .field-area label {
+  position: static;
+  margin-bottom: 8px;
+}
+
+.contact .field textarea {
+  min-height: 0;
+  height: 5.4em;
+  padding-top: 0;
+  line-height: 1.45;
+  resize: none;
+}
+
+.contact .field ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Champ invalide après une tentative d'envoi : filet et libellé chauds. */
+.contact .field input:user-invalid,
+.contact .field select:user-invalid,
+.contact .field textarea:user-invalid {
+  border-bottom-color: var(--warm);
+}
+
+.contact .field:has(:user-invalid) label {
+  color: var(--warm);
+}
+
+/* Remplissage automatique du navigateur : pas de pavé clair. */
+.contact .field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: inset 0 0 0 100px var(--bg);
+  caret-color: var(--ink);
+}
+
+/* Piège à robots : hors écran, sans dimension. */
+.contact .field-honey {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact .field-honey input {
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+}
+
+.contact .form-foot {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.contact .form-submit {
+  width: 100%;
+}
+
+.contact .form-note {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.contact .form-note[data-state="error"] {
+  padding-left: 14px;
+  border-left: 2px solid var(--warm);
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Confirmation après l'envoi
+   -------------------------------------------------------------------------- */
+.contact-done {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
+}
+
+.contact .done-check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 58px;
+  margin-bottom: 6px;
+  color: var(--gold);
+  font-size: 26px;
+}
+
+.contact .done-check::before {
+  /* Une petite orbite autour de l'étoile. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  opacity: 0.6;
+  rotate: -16deg;
+}
+
+.contact-done h3 {
+  font-size: var(--fs-h3);
+}
+
+.contact-done p {
+  max-width: 30em;
+  color: var(--ink-2);
+}
+
+.contact-done .done-mail {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.contact-done .done-mail strong {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.contact-done .btn {
+  margin-top: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   Formats
+   -------------------------------------------------------------------------- */
+@container (min-width: 440px) {
+  .contact .field-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 560px) {
+  .contact .form-submit {
+    width: auto;
+  }
+}
+
+/* Fold ouvert, tablette : le titre sur toute la largeur, puis le texte à gauche et le formulaire à droite. */
+@media (min-width: 760px) {
+  .contact {
+    --field-h: 54px;
+    --field-gap: 14px;
+  }
+
+  .contact-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas:
+      "top top"
+      "info form";
+    column-gap: clamp(32px, 5vw, 56px);
+  }
+
+  .contact-form,
+  .contact-done {
+    margin-top: var(--under-title);
+  }
+}
+
+/* Ordinateur : titre et texte à gauche, formulaire à droite sur toute la hauteur. */
+@media (min-width: 1100px) {
+  .contact {
+    --ts: min(9.4vw, 10rem);
+    --field-h: 60px;
+    --field-gap: 26px;
+  }
+
+  .contact-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "top form"
+      "info form";
+    column-gap: clamp(48px, 6vw, 104px);
+  }
+
+  /* Le premier champ s'aligne sur le haut des capitales du titre. */
+  .contact-form,
+  .contact-done {
+    margin-top: calc(44px + var(--ts) * 0.1);
+  }
+
+  .contact .field input,
+  .contact .field select,
+  .contact .field textarea {
+    font-size: 1.125rem;
+  }
+
+  .contact .field textarea {
+    height: 8.4em;
+  }
+
+  .contact .field-select::before {
+    bottom: 22px;
+  }
+}
+
+@media (hover: hover) {
+  .contact-channel:hover .contact-channel-value {
+    color: var(--accent);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mouvement
+   -------------------------------------------------------------------------- */
+/* L'étoile suit la tête du trait, dans le sens inverse des aiguilles : elle monte par la droite, longe l'arc
+   du haut (celui qui entre à l'écran le premier), sort à gauche et revient par-dessous jusqu'à « projet ».
+   Le trait avance à vitesse constante le long de l'arc ; l'angle sur l'ellipse, lui, ne tourne pas à vitesse
+   constante : la série ci-dessous rattrape l'écart (au pire 0,007 corps, caché sous l'étoile).
+   --s : fraction du tour comptée depuis le sommet droit ; à --p = 0 comme à --p = 1, l'étoile est à son
+   point de repos. Sans fonctions trigonométriques (vieux navigateurs), la règle entière est ignorée :
+   l'étoile reste à son point de repos et le trait se trace sans elle. */
+@supports (translate: calc(1px * cos(0deg))) {
+  html[data-motion] .contact-star {
+    --s: calc(0.05646 - var(--p, 0));
+    --t: calc(
+      var(--s) * 360deg + sin(var(--s) * 720deg) * 10.31deg + sin(var(--s) * 1440deg) * 2.284deg +
+        sin(var(--s) * 2160deg) * 0.779deg + sin(var(--s) * 2880deg) * 0.318deg + sin(var(--s) * 3600deg) *
+        0.144deg
+    );
+    translate: calc(var(--ts) * 3.2 * cos(var(--t))) calc(var(--ts) * 1.4 * sin(var(--t)));
+    /* Un quart de tour sur elle-même pendant le trajet : quatre branches, elle arrive comme elle est partie. */
+    rotate: calc(7deg - var(--p, 0) * 90deg);
+  }
+}
+
+html[data-motion] .contact-orbit[data-live] .contact-star {
+  will-change: transform;
+}
+
+html[data-motion] .contact .field::after {
+  transition: transform 0.5s var(--ease-out);
+}
+
+html[data-motion] .contact .field label,
+html[data-motion] .contact-channel-value {
+  transition: color 0.5s var(--ease-out);
+}
+
+html[data-motion] .contact-done {
+  animation: contact-done 0.7s var(--ease-out) both;
+}
+
+@keyframes contact-done {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

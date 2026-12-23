@@ -1,0 +1,50 @@
+/* ==========================================================================
+   Phrase de présentation : les mots s'allument avec le défilement (réversible).
+   ========================================================================== */
+
+.statement {
+  position: relative;
+  padding: clamp(56px, 9vw, 150px) 0 clamp(64px, 10vw, 170px);
+  overflow: clip;
+}
+
+.statement-inner {
+  position: relative;
+}
+
+.statement-text {
+  position: relative;
+  max-width: 21.5em;
+  font-size: var(--fs-statement);
+  font-weight: 320;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.statement-arc {
+  position: absolute;
+  top: -34%;
+  right: calc(var(--gutter) * -1);
+  width: min(1200px, 96%);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.statement-arc path {
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.4;
+}
+
+/* Chaque mot s'allume quand la progression atteint son rang ; la rampe couvre quatre mots. */
+html[data-motion] .statement .sw {
+  /* 0,42 au départ : déjà lisible (contraste 3:1) avant que le défilement n'allume le mot. */
+  opacity: clamp(0.42, calc(0.42 + (var(--p, 0) * (var(--n) + 4) - var(--i)) * 0.145), 1);
+}
+
+html[data-motion] .statement-arc {
+  --draw: clamp(0, calc(var(--p, 0) * 1.25), 1);
+}

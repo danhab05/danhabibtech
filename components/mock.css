@@ -1,0 +1,489 @@
+/* ==========================================================================
+   Maquettes de produit (components/ProjectMockup.tsx) : fenêtre de navigateur avec
+   la vraie capture d'écran, ou une maquette dessinée en HTML/CSS.
+   Styles repris tels quels de l'ancienne feuille globale.
+   ========================================================================== */
+/* Maquettes */
+.mock {
+  width: 100%;
+  max-width: 520px;
+  overflow: hidden;
+  border: 1px solid rgba(17, 19, 24, 0.08);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(17, 19, 24, 0.04),
+    0 30px 60px -24px rgba(17, 19, 24, 0.25);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.mock-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 14px;
+  border-bottom: 1px solid #eeebe4;
+  background: #faf9f6;
+}
+.mock-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e2ded5;
+}
+.mock-bar span {
+  margin-left: 10px;
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: 11px;
+}
+.mock-body {
+  padding: 16px;
+}
+.mock-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mock mark {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 600;
+}
+.mock mark.alt {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.crm {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.crm-col {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 250px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #f5f4f0;
+}
+.crm-col b {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 4px;
+  font-size: 11px;
+}
+.crm-col em {
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 400;
+}
+.crm-card {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid #ebe8e0;
+  border-radius: 10px;
+  background: #fff;
+}
+.crm-card small {
+  color: var(--muted);
+}
+.crm-card.hot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.crm-card.hot mark {
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: normal;
+}
+
+.cours {
+  display: grid;
+  gap: 12px;
+}
+.cours-tabs {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f3f1ec;
+}
+.cours-tabs span {
+  padding: 5px 14px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+.cours-tabs .on {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.cours-week {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.cours-week div {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+.cours-week small {
+  color: var(--muted);
+}
+.slot {
+  display: grid;
+  place-items: center;
+  min-height: 74px;
+  padding: 6px;
+  border: 1px dashed #dcd8ce;
+  border-radius: 10px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.slot.empty {
+  color: #c8c4ba;
+}
+.slot.booked {
+  border: 0;
+  background: var(--warm);
+  color: #fff;
+}
+.cours-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #eeebe4;
+  border-radius: 12px;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 0.7fr auto 1.5fr;
+  align-items: center;
+  gap: 12px;
+}
+.fact-pdf {
+  display: grid;
+  gap: 7px;
+  padding: 14px 12px;
+  border: 1px solid #eeebe4;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.2);
+}
+.fact-pdf b {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.fact-pdf small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.fact-pdf i,
+.ordo-scan i {
+  height: 5px;
+  border-radius: 4px;
+  background: #ece9e2;
+}
+.fact-pdf i.short,
+.ordo-scan i.short {
+  width: 60%;
+}
+.fact-pdf strong {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.fact-arrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-family: var(--font-code);
+  font-weight: 500;
+  box-shadow: 0 0 0 6px var(--green-soft);
+}
+.fact-xls {
+  overflow: hidden;
+  border: 1px solid #dfe9e2;
+  border-radius: 10px;
+  font-family: var(--font-code);
+  font-size: 10px;
+}
+.xls-head,
+.xls-row {
+  display: grid;
+  grid-template-columns: 0.8fr 1.4fr 1fr 0.9fr 1fr;
+}
+.xls-head span,
+.xls-row span {
+  padding: 8px 6px;
+  border-right: 1px solid #e8eee9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xls-head {
+  background: #1f7a4c;
+  color: #fff;
+}
+.xls-row + .xls-row,
+.xls-head + .xls-row {
+  border-top: 1px solid #e8eee9;
+}
+.xls-row.new {
+  background: var(--green-soft);
+  font-weight: 600;
+}
+
+.annonce {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 14px;
+}
+.annonce-photo {
+  position: relative;
+  min-height: 210px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.35)),
+    linear-gradient(160deg, #cfd9e8 0%, #e9d9c6 55%, #c79f7e 100%);
+}
+.annonce-photo::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 62%;
+  border-radius: 6px 6px 0 0;
+  background: repeating-linear-gradient(
+      90deg,
+      transparent 0 16px,
+      rgba(255, 255, 255, 0.55) 16px 30px
+    ),
+    #f4ede4;
+  background-clip: content-box;
+  padding: 16px 12px 30px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+.annonce-photo span {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 10px;
+}
+.annonce-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.annonce-info b {
+  font-size: 13px;
+}
+.annonce-info small {
+  color: var(--muted);
+}
+.annonce-info strong {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+}
+.annonce-action {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+.annonce-action .publish {
+  padding: 11px;
+  border-radius: 10px;
+  background: #e2001a;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+.annonce-action .live {
+  color: var(--green);
+  font-weight: 600;
+  text-align: center;
+}
+
+.ordo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 6px 0 36px;
+}
+.ordo-phone {
+  display: grid;
+  gap: 10px;
+  width: 220px;
+  padding: 14px;
+  border: 6px solid var(--ink);
+  border-radius: 30px;
+  background: #fff;
+}
+.ordo-scan {
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f5f7f9;
+  transform: rotate(-2deg);
+}
+.ordo-scan b {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 400;
+}
+.ordo-pick {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid #e3ecf2;
+  border-radius: 10px;
+}
+.ordo-pick small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.ordo-pick span {
+  font-weight: 600;
+}
+.ordo-send {
+  padding: 11px;
+  border-radius: 12px;
+  background: #0f8a73;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+.ordo-notif {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid #e3ecf2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.3);
+}
+.ordo-notif b {
+  font-size: 11px;
+}
+.ordo-notif span {
+  color: var(--green);
+  font-weight: 600;
+}
+
+
+/* Maquettes sur petit écran */
+@media (max-width: 559px) {
+  .mock-body {
+    padding: 12px;
+  }
+  .crm {
+    grid-template-columns: 1fr 1fr;
+  }
+  .crm-col:nth-child(n + 3) {
+    display: none;
+  }
+  .crm-col {
+    min-height: 0;
+  }
+  .cours-week {
+    gap: 4px;
+  }
+  .slot {
+    min-height: 58px;
+    font-size: 11px;
+  }
+  .fact {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .fact-pdf,
+  .fact-xls {
+    width: 100%;
+  }
+  .fact-pdf {
+    display: none;
+  }
+  .xls-head span:nth-child(4),
+  .xls-row span:nth-child(4) {
+    display: none;
+  }
+  .xls-head,
+  .xls-row {
+    grid-template-columns: 0.8fr 1.5fr 1fr 1fr;
+  }
+  .annonce {
+    grid-template-columns: 1fr;
+  }
+  .annonce-photo {
+    min-height: 130px;
+  }
+  .ordo {
+    padding-bottom: 0;
+  }
+  .ordo-notif {
+    position: static;
+    margin-top: 12px;
+  }
+}
+
+/* Extraits de code des maquettes « terminal » (librairie Python, scripts). */
+.mock-ecoledirect .mock-body,
+.mock-scripts .mock-body {
+  padding: 0;
+}
+
+.mock .code {
+  min-height: 190px;
+  margin: 0;
+  padding: 16px;
+  background: #0f1420;
+  color: #e6e9ef;
+  font-family: var(--font-code);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mock .c-muted {
+  color: #8a93a6;
+}
+
+.mock .c-key {
+  color: #b79cff;
+}
+
+.mock .c-str {
+  color: #8fe3b0;
+}
+
+.mock .c-ok {
+  color: #3ddc97;
+}

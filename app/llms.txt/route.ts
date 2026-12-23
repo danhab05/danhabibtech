@@ -1,3 +1,6 @@
+import { allProjects } from "@/lib/data";
+import { projectTitle, projectUrl } from "@/lib/project-meta";
+
 export const dynamic = "force-static";
 
 /**
@@ -52,6 +55,10 @@ Flask, Django, Next.js, React, MySQL, Docker, Linux/VPS, Git, APIs REST.
 - Facilitimo, publication SeLoger en un clic (utilisé par BLG Immobilier, https://blgimmobilier.fr/) : l'agent saisit l'annonce une fois, un robot la publie sur le portail SeLoger (champs, photos) et confirme par mail.
 - Ordonnance vers pharmacien en un clic : le patient photographie son ordonnance, choisit sa pharmacie et l'envoie en un clic, sans mail à rédiger. Le pharmacien la reçoit dans son espace et prévient quand la commande est prête.
 - Aussi : tests antigéniques COVID pour près de 15 pharmacies (environ 100 000 tests en 2 ans, résultats déclarés automatiquement sur SI-DEP, la plateforme du gouvernement, pour le certificat officiel), ExtractGrid (relevés bancaires PDF vers Excel), ecoledirect (bibliothèque Python sur PyPI).
+
+## Pages des projets
+
+${allProjects.map((p) => `- ${projectTitle(p)} : ${projectUrl(p)}`).join("\n")}
 
 ## Chiffres clés
 

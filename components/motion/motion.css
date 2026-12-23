@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Animations : primitives communes (voir components/motion/engine.ts).
+   Règle d'or : tout est sous html[data-motion]. Sans ce drapeau (pas de JavaScript,
+   mouvement réduit, application qui ne démarre pas), la page est complète et immobile.
+   ========================================================================== */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Pas de « scroll-behavior: smooth » sur la page : le retour arrière du navigateur rejouerait un
+   défilement animé au lieu de rendre la position d'un coup. Les ancres sont glissées par le moteur. */
+
+/* Le temps d'une mesure (aucune image affichée), les blocs collants reprennent leur place d'origine. */
+html[data-measuring] [data-sticky],
+html[data-measuring] [data-pin-sticky] {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+}
+
+/* --------------------------------------------------------------------------
+   Texte découpé (SplitText) : lignes dans un masque, mots, lettres.
+   -------------------------------------------------------------------------- */
+.line-mask {
+  /* Le masque déborde un peu de la ligne : jambages (g, p, ç), accents des capitales et italiques ne sont
+     pas rognés. C'est un rognage (clip-path), pas une marge : la hauteur du texte ne change pas d'un pixel
+     quand il est découpé, sinon le navigateur ne retrouve plus sa position au retour arrière. */
+  overflow: visible !important;
+  clip-path: inset(-0.14em -0.12em);
+}
+
+.word,
+.char {
+  will-change: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Révélations à l'entrée dans l'écran : [data-reveal] puis [data-in].
+   --d : retard propre à l'élément ; --i : rang dans une série.
+   -------------------------------------------------------------------------- */
+html[data-motion] [data-reveal] {
+  --reveal-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--stagger, 80ms));
+}
+
+/* Avant la découpe, le texte attend sans apparaître. */
+html[data-motion] [data-reveal="lines"]:not([data-split-ready]),
+html[data-motion] [data-reveal="words"]:not([data-split-ready]),
+html[data-motion] [data-reveal="chars"]:not([data-split-ready]) {
+  visibility: hidden;
+}
+
+html[data-motion] [data-reveal="lines"] .line {
+  transform: translate3d(0, 130%, 0);
+  transition: transform 1s var(--ease-out);
+  transition-delay: calc(var(--reveal-delay) + var(--line, 0) * 90ms);
+}
+
+html[data-motion] [data-reveal="words"] .word {
+  opacity: 0;
+  transform: translate3d(0, 0.5em, 0);
+  transition:
+    opacity 0.7s var(--ease-out-soft),
+    transform 0.9s var(--ease-out);
+  transition-delay: calc(var(--reveal-delay) + var(--word, 0) * 28ms);
+}
+
+html[data-motion] [data-reveal="chars"] .char {
+  opacity: 0;
+  transform: translate3d(0, 0.6em, 0);
+  transition:
+    opacity 0.5s var(--ease-out-soft),
+    transform 0.8s var(--ease-out);
+  transition-delay: calc(var(--reveal-delay) + var(--char, 0) * 22ms);
+}
+
+html[data-motion] [data-reveal="lines"][data-in] .line,
+html[data-motion] [data-reveal="words"][data-in] .word,
+html[data-motion] [data-reveal="chars"][data-in] .char {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-motion] [data-reveal="fade"] {
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out-soft) var(--reveal-delay);
+}
+
+html[data-motion] [data-reveal="rise"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.8s var(--ease-out-soft) var(--reveal-delay),
+    transform 1s var(--ease-out) var(--reveal-delay);
+}
+
+/* Image ou bloc dévoilé par un volet qui remonte. Courbe qui décélère : le contenu est presque entièrement
+   visible en un tiers de seconde (une courbe symétrique le laisserait à moitié caché une demi-seconde). */
+html[data-motion] [data-reveal="clip"] {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1s var(--ease-out) var(--reveal-delay);
+}
+
+/* Filet qui se trace de gauche à droite. */
+html[data-motion] [data-reveal="rule"] {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1s var(--ease-out) var(--reveal-delay);
+}
+
+html[data-motion] [data-reveal="fade"][data-in],
+html[data-motion] [data-reveal="rise"][data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-motion] [data-reveal="clip"][data-in] {
+  clip-path: inset(0 0 0 0);
+}
+
+html[data-motion] [data-reveal="rule"][data-in] {
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   Tracés SVG : [data-draw] sur un <path pathLength="1">, piloté par --p.
+   --draw : pour qu'un tracé se dessine plus tôt ou plus vite que la progression de sa scène.
+   --k : posé par le moteur sur les tracés à épaisseur constante (vector-effect: non-scaling-stroke),
+   dont les tirets se comptent en pixels d'écran ; sans lui, un SVG étiré ne se dessinerait pas en entier.
+   -------------------------------------------------------------------------- */
+html[data-motion] [data-draw] {
+  stroke-dasharray: var(--k, 1);
+  stroke-dashoffset: calc((1 - var(--draw, var(--p, 0))) * var(--k, 1) * 1px);
+}
+
+/* --------------------------------------------------------------------------
+   Décor qui suit le pointeur : [data-tilt] reçoit --tx et --ty (de -1 à 1, position du pointeur dans la
+   fenêtre), sur ordinateur seulement et tant que l'élément est à l'écran. À chaque usage de dire quoi en
+   faire, sur un enfant et avec une transition (jamais sur l'élément piloté par le défilement lui-même).
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   Boutons magnétiques (pointeur fin) : --mx / --my posés par le moteur.
+   -------------------------------------------------------------------------- */
+html[data-motion] [data-magnetic] {
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+  transition: transform 0.6s var(--ease-out);
+}
+
+/* --------------------------------------------------------------------------
+   Curseur (pointeur fin)
+   -------------------------------------------------------------------------- */
+.cursor {
+  position: fixed;
+  z-index: 1200;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.16s var(--ease-out-soft),
+    opacity 0.3s linear;
+}
+
+.cursor[data-on] {
+  opacity: 1;
+}
+
+.cursor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent, #d8ab55);
+  transition:
+    transform 0.45s var(--ease-out),
+    background-color 0.3s linear,
+    opacity 0.3s linear;
+}
+
+.cursor[data-mode="link"]::before {
+  transform: scale(3.2);
+  opacity: 0.35;
+}
+
+.cursor[data-mode="view"]::before {
+  transform: scale(8);
+}
+
+.cursor-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font: 600 11px/1 var(--font-sans, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #121315;
+  opacity: 0;
+  transition: opacity 0.25s linear;
+}
+
+.cursor[data-mode="view"] .cursor-label {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Rideau de transition entre deux pages : idle → cover → reveal → idle
+   -------------------------------------------------------------------------- */
+.curtain {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--accent, #d8ab55);
+  pointer-events: none;
+  visibility: hidden;
+  transform: translate3d(0, 100%, 0);
+}
+
+.curtain[data-state="cover"] {
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: transform 0.6s var(--ease-in-out);
+}
+
+.curtain[data-state="reveal"] {
+  visibility: visible;
+  transform: translate3d(0, -100%, 0);
+  transition: transform 0.74s var(--ease-in-out);
+}
+
+.curtain-mark {
+  width: clamp(56px, 9vw, 96px);
+  fill: #121315;
+  opacity: 0;
+  transform: scale(0.4) rotate(-45deg);
+}
+
+.curtain[data-state="cover"] .curtain-mark {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s linear 0.22s,
+    transform 0.7s var(--ease-out) 0.22s;
+}
+
+.curtain[data-state="reveal"] .curtain-mark {
+  opacity: 1;
+  transform: rotate(45deg);
+  transition: transform 0.74s var(--ease-in-out);
+}
+
+/* Les animations d'arrivée de la nouvelle page attendent que le rideau se lève. */
+html[data-hold] [data-intro],
+html[data-hold] [data-intro] * {
+  animation-play-state: paused !important;
+}
+
+/* Section atteinte par une ancre ou page atteinte par le rideau : le clavier repart de là, sans cadre. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+@media print {
+  .curtain,
+  .cursor {
+    display: none;
+  }
+}

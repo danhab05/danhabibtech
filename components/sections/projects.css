@@ -1,0 +1,473 @@
+/* ==========================================================================
+   Projets phares : une pile de grandes feuilles.
+   Repos (sans animation) : sept feuilles l'une sous l'autre, chacune complète.
+   Défilement : la feuille se colle sous l'en-tête et la suivante vient la recouvrir ;
+   la feuille recouverte recule un peu et s'assombrit. Pendant qu'une feuille arrive,
+   sa capture se cale dans sa fenêtre et l'orbite se trace autour du chiffre.
+   ========================================================================== */
+
+.projects {
+  padding: var(--section) 0 calc(var(--section) * 0.5);
+}
+
+.projects .projects-head {
+  margin-bottom: var(--block);
+}
+
+/* --------------------------------------------------------------------------
+   La feuille
+   -------------------------------------------------------------------------- */
+.projects .project-card {
+  /* Hauteur commune des feuilles : dans la pile, une feuille nettement plus haute dépasserait sous la suivante
+     (un écart d'une ou deux lignes de texte ne se voit pas : la feuille recouverte recule de 6 %).
+     Au téléphone, elle suit la largeur de l'écran, comme la capture. */
+  --sheet-h: max(610px, calc(300px + 79vw));
+  /* Voile très léger de la teinte du projet sur le fond de la feuille. */
+  --veil: color-mix(in srgb, var(--tint) 46%, transparent);
+  position: relative;
+  /* Le nom et le chiffre se règlent sur la largeur de la feuille (unités cqi). */
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--sheet-h);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--veil), var(--veil));
+}
+
+.projects .project-card + .project-card {
+  margin-top: clamp(16px, 2vw, 28px);
+}
+
+/* Téléphone : une colonne (méta, nom, titre, capture, chiffre, actions). */
+.projects .project-sheet {
+  --pad: clamp(18px, 5.1vw, 44px);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--pad);
+}
+
+/* --------------------------------------------------------------------------
+   Ligne méta : numéro, secteur, année
+   -------------------------------------------------------------------------- */
+.projects .project-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.projects .project-num {
+  grid-row: span 2;
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-size: 1.875rem;
+  font-weight: 330;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.projects .project-sector {
+  color: var(--ink-2);
+}
+
+.projects .project-year {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Nom et titre
+   -------------------------------------------------------------------------- */
+.projects .project-heading {
+  margin-top: 16px;
+}
+
+/* Le nom tient sur une ligne à toutes les largeurs (le plus long : « Tests antigéniques »).
+   Chaque taille en cqi est précédée de son équivalent en vw, pour les navigateurs sans unités de conteneur. */
+.projects .project-name {
+  font-size: min(var(--fs-name), 9.7vw);
+  font-size: min(var(--fs-name), 11cqi);
+  font-weight: 330;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.projects .project-title {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* --------------------------------------------------------------------------
+   Capture : la fenêtre de navigateur, en version sombre
+   -------------------------------------------------------------------------- */
+/* Elle se place au milieu de la place libre, entre le titre et le chiffre. */
+.projects .project-visual {
+  margin-block: auto;
+  padding-block: 18px;
+}
+
+.projects .mock {
+  max-width: none;
+  /* Le cadre rogne la capture pendant qu'elle se cale (zoom arrière à l'arrivée, zoom au survol). */
+  overflow: clip;
+  border: 1px solid var(--line-strong);
+  border-radius: clamp(10px, 2.4vw, 16px);
+  background: var(--deep);
+  box-shadow: none;
+}
+
+.projects .mock-bar {
+  min-height: 34px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.projects .mock-bar i {
+  width: 8px;
+  height: 8px;
+  background: rgba(243, 238, 228, 0.22);
+}
+
+.projects .mock-bar span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Le chiffre, cerclé d'une orbite, et sa légende
+   -------------------------------------------------------------------------- */
+.projects .project-gain {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.projects .project-figure {
+  position: relative;
+  min-width: 1.6em;
+  /* L'orbite épouse cette boîte : la marge intérieure est la place laissée autour du chiffre. */
+  padding: 0.12em 0.2em 0.16em;
+  color: var(--accent);
+  font-family: var(--font-head);
+  /* --fs-figure est un plafond : le chiffre le plus long (« 3 comptes ») tient dans la colonne. */
+  font-size: min(var(--fs-figure), 16.8vw);
+  font-size: min(var(--fs-figure), 19.2cqi);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.projects .project-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  rotate: -3deg;
+}
+
+.projects .project-orbit path {
+  stroke: var(--gold);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.projects .project-gain-label {
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* --------------------------------------------------------------------------
+   Actions : « Voir le projet » (le lien couvre toute la feuille) et le lien externe
+   -------------------------------------------------------------------------- */
+.projects .project-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 55px;
+  margin-top: 14px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+/* Le lien est la feuille entière ; son libellé se pose en bas à gauche, sur la ligne d'actions. */
+.projects .project-open {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--pad);
+  border-radius: var(--radius-lg);
+}
+
+.projects .project-open:focus-visible {
+  outline-offset: 3px;
+  border-radius: var(--radius-lg);
+}
+
+.projects .project-open-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.projects .project-open-arrow {
+  color: var(--accent);
+}
+
+/* Le lien externe passe au-dessus du lien qui couvre la feuille. */
+.projects .project-link {
+  z-index: 3;
+  min-height: 48px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.projects .project-link::after {
+  bottom: 9px;
+}
+
+/* --------------------------------------------------------------------------
+   Écran interne du Fold, tablette : nom et chiffre côte à côte, capture en pleine largeur
+   -------------------------------------------------------------------------- */
+@media (min-width: 600px) {
+  /* La hauteur vient du contenu, identique d'une feuille à l'autre (légende sur deux lignes réservées). */
+  .projects .project-card {
+    --sheet-h: 0px;
+  }
+
+  .projects .project-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "meta meta"
+      "heading gain"
+      "visual visual"
+      "actions actions";
+    column-gap: clamp(20px, 3.3vw, 56px);
+  }
+
+  .projects .project-meta {
+    grid-area: meta;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .projects .project-num {
+    font-size: 1.375rem;
+  }
+
+  .projects .project-year {
+    margin-left: auto;
+  }
+
+  /* Le nom et le chiffre posent sur la même ligne de base. */
+  .projects .project-heading {
+    grid-area: heading;
+    align-self: baseline;
+    margin-top: clamp(14px, 2.2vw, 24px);
+  }
+
+  .projects .project-name {
+    font-size: min(var(--fs-name), 5.2vw);
+    font-size: min(var(--fs-name), 5.85cqi);
+  }
+
+  .projects .project-gain {
+    grid-area: gain;
+    align-self: baseline;
+    margin-top: clamp(14px, 2.2vw, 24px);
+  }
+
+  .projects .project-figure {
+    font-size: min(var(--fs-figure), 7.6vw);
+    font-size: min(var(--fs-figure), 8.5cqi);
+  }
+
+  .projects .project-gain-label {
+    min-height: 2.9em;
+    min-height: 2lh;
+  }
+
+  .projects .project-visual {
+    grid-area: visual;
+    margin-block: clamp(18px, 2.7vw, 28px) 0;
+    padding-block: 0;
+  }
+
+  .projects .project-actions {
+    grid-area: actions;
+    margin-top: clamp(14px, 2.2vw, 22px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Ordinateur : texte à gauche (40 %), capture à droite (60 %)
+   -------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  /* Jamais plus haute que l'écran sous l'en-tête (1280×720 compris). */
+  .projects .project-card {
+    --sheet-h: min(calc(100vh - var(--header-h) - 48px), clamp(520px, 43vw, 680px));
+    --sheet-h: min(calc(100svh - var(--header-h) - 48px), clamp(520px, 43vw, 680px));
+  }
+
+  /* Colonne texte : méta et nom en haut, chiffre et actions calés en bas. */
+  .projects .project-sheet {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas:
+      "meta visual"
+      "heading visual"
+      "gain visual"
+      "actions visual";
+    column-gap: clamp(28px, 3.65vw, 60px);
+  }
+
+  .projects .project-heading {
+    align-self: start;
+    margin-top: clamp(18px, 2.7vw, 30px);
+  }
+
+  .projects .project-name {
+    font-size: min(var(--fs-name), calc(4.95vw - 10px), 4.5rem);
+    font-size: min(var(--fs-name), calc(5.49cqi - 10px), 4.5rem);
+  }
+
+  .projects .project-title {
+    font-size: var(--fs-lead);
+  }
+
+  .projects .project-gain {
+    align-self: end;
+    margin-top: 24px;
+  }
+
+  .projects .project-figure {
+    font-size: min(var(--fs-figure), calc(8.05vw - 11px), 7.75rem);
+    font-size: min(var(--fs-figure), calc(8.94cqi - 11px));
+  }
+
+  .projects .project-gain-label {
+    min-height: 0;
+    font-size: var(--fs-lead);
+  }
+
+  .projects .project-visual {
+    align-self: center;
+    margin-block: 0;
+  }
+
+  /* La fenêtre ne dépasse jamais la hauteur de la feuille (écrans larges et bas). */
+  .projects .mock {
+    width: min(100%, calc((var(--sheet-h) - 2 * var(--pad) - 36px) * 1.6));
+    margin-left: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Survol (pointeur fin) : la capture s'approche, la flèche avance
+   -------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .projects .project-open-arrow {
+    transition: translate 0.5s var(--ease-out);
+  }
+
+  .projects .project-open:hover .project-open-arrow {
+    translate: 6px 0;
+  }
+
+  /* « scale » et non « transform » : le zoom du survol s'ajoute à celui du défilement sans le retarder. */
+  html[data-motion] .projects .mock img {
+    transition: scale 0.6s var(--ease-out);
+  }
+
+  html[data-motion] .projects .project-card:has(.project-open:hover) .mock img {
+    scale: 1.035;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Arrivée d'une feuille (progression de .project-sheet, terminée avant qu'elle se colle)
+   -------------------------------------------------------------------------- */
+html[data-motion] .projects .mock img {
+  transform-origin: 50% 0;
+  /* Zoom arrière 1,1 → 1 qui ralentit en fin de course. */
+  transform: scale(calc(1 + 0.1 * (1 - var(--p, 0)) * (1 - var(--p, 0))));
+}
+
+html[data-motion] .projects .project-sheet[data-live] .mock img {
+  will-change: transform;
+}
+
+/* L'orbite se trace sur la seconde moitié de l'arrivée, quand le chiffre est entré dans l'écran. */
+html[data-motion] .projects .project-orbit path {
+  --draw: clamp(0, calc(var(--p, 0) * 2 - 1), 1);
+}
+
+/* --------------------------------------------------------------------------
+   La pile (progression de la feuille : 0 collée → 1 recouverte par la suivante)
+   Sous 620 px de haut (téléphone couché), les feuilles restent dans le flux.
+   -------------------------------------------------------------------------- */
+@media (min-height: 620px) {
+  html[data-motion] .projects .project-card {
+    /* Départ lent : la feuille reste nette tant que la suivante n'en couvre qu'une petite partie. */
+    --recede: calc(var(--p, 0) * var(--p, 0));
+    position: sticky;
+    /* Feuille plus haute que la place disponible : elle se colle par le bas, pour rester lisible en entier. */
+    top: min(calc(var(--header-h) + 12px), calc(100vh - var(--h, 0px) - 12px));
+    top: min(calc(var(--header-h) + 12px), calc(100svh - var(--h, 0px) - 12px));
+    transform: scale(calc(1 - var(--recede) * 0.06));
+    transform-origin: 50% 0;
+  }
+
+  html[data-motion] .projects .project-card[data-live] {
+    will-change: transform;
+  }
+
+  /* Voile qui assombrit la feuille recouverte (un pseudo-élément : le texte garde son opacité). */
+  html[data-motion] .projects .project-card::after {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    inset: -1px;
+    border-radius: inherit;
+    background: var(--deep);
+    opacity: calc(var(--recede) * 0.66);
+    pointer-events: none;
+  }
+
+  /* La dernière feuille n'est recouverte par rien : elle sort telle quelle. */
+  html[data-motion] .projects .project-card:last-child {
+    --recede: 0;
+  }
+
+  /* Au clavier, la feuille qui porte le focus repasse au-dessus de la pile, entière. */
+  html[data-motion] .projects .project-card:has(:focus-visible) {
+    --recede: 0;
+    z-index: 1;
+  }
+}
