@@ -1,1 +1,762 @@
-/* page projet */
+/* ==========================================================================
+   Page d'un projet (components/pages/ProjectPage.tsx).
+   Le haut de page se lit d'un coup d'œil : le nom, le titre, le chiffre dans son orbite.
+   Puis la capture entre en scène avec le défilement (seul mouvement lié au défilement) ;
+   tout le reste se révèle une fois, à l'entrée dans l'écran.
+   ========================================================================== */
+
+.pp {
+  /* Largeur utile d'une ligne : celle du conteneur le plus proche (unités cqi), sinon celle de la page. */
+  --pp-room: min(var(--wrap), 100vw - 2 * var(--gutter));
+  --pp-vh: 1vh;
+  /* Corps d'un nom qui tient sur une ligne, puis d'un nom composé sur deux. */
+  --pp-one: min(clamp(4.5rem, 1.9rem + 12.5vw, 11rem), 22 * var(--pp-vh));
+  --pp-two: min(clamp(3.25rem, 1.5rem + 8.4vw, 6rem), 15 * var(--pp-vh));
+  --pp-col-gap: clamp(32px, 4.4vw, 72px);
+}
+
+@supports (width: 1cqi) {
+  .pp {
+    --pp-room: 100cqi;
+  }
+}
+
+@supports (height: 1svh) {
+  .pp {
+    --pp-vh: 1svh;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Haut de page
+   -------------------------------------------------------------------------- */
+.pp-hero {
+  /* L'en-tête du site est fixe : la page commence sous lui. */
+  padding: calc(var(--header-h) + clamp(6px, 1.4vw, 20px)) 0 clamp(36px, 4vw, 56px);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.pp-hero-inner {
+  container-type: inline-size;
+}
+
+.pp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-right: 10px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.pp-rank {
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+}
+
+.pp-meta {
+  align-items: flex-start;
+  margin-top: clamp(12px, 2.2vw, 28px);
+  line-height: 1.5;
+}
+
+/* L'étoile reste sur la première ligne quand le secteur passe sur deux. */
+.pp-meta::before {
+  margin-top: calc((1.5em - 7px) / 2);
+}
+
+/* Le nom : aussi grand que la largeur le permet, sur une ligne s'il y tient à bonne taille, sinon sur deux.
+   --w1 et --w2 (largeurs du nom en em, sur une et sur deux lignes) viennent du composant. */
+.pp-title,
+.pp-next-name {
+  --pp-fit: var(--pp-room);
+  font-family: var(--font-head);
+  font-size: min(
+    var(--pp-one),
+    max(calc(var(--pp-fit) / var(--w1)), min(calc(var(--pp-fit) / var(--w2)), var(--pp-two)))
+  );
+  font-weight: 310;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.pp-title {
+  margin-top: clamp(10px, 1.5vw, 20px);
+}
+
+/* Mot dans son masque : le masque déborde (jambages, accents) sans changer la mise en page. */
+.pp-title .w {
+  display: inline-block;
+  vertical-align: top;
+  clip-path: inset(-0.14em -0.16em -0.22em);
+}
+
+.pp-title .w-in {
+  display: inline-block;
+}
+
+.pp-lower {
+  position: relative;
+  display: grid;
+  gap: clamp(18px, 2.4vw, 28px);
+  margin-top: clamp(20px, 2.4vw, 30px);
+  padding-top: clamp(20px, 2.4vw, 30px);
+}
+
+.pp-lower::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+}
+
+.pp-subtitle {
+  max-width: 22em;
+  color: var(--ink-2);
+  font-family: var(--font-head);
+  font-size: var(--fs-h3);
+  font-weight: 360;
+  letter-spacing: -0.015em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.pp-gain {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+/* Le chiffre, dans le cadre de son orbite : --wf, --wb et --ring viennent du composant. */
+.pp-figure {
+  --pp-share: 1;
+  position: relative;
+  flex: none;
+  min-width: 2.6em;
+  /* Le trait est plus près du texte en bas à droite : le cadre descend un peu plus bas qu'il ne monte. */
+  padding: 0.22em max(0.5em, var(--wf) * 0.2em) 0.42em;
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-size: min(
+    clamp(4rem, 2.2rem + 7.4vw, 8.5rem),
+    15 * var(--pp-vh),
+    calc(var(--pp-room) * var(--pp-share) / var(--wb))
+  );
+  font-weight: 320;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pp-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  /* Un cadre long penche moins : ses extrémités ne doivent pas traverser le texte. */
+  rotate: max(-3deg, -8deg / var(--wb));
+}
+
+.pp-ring path {
+  /* Longueur du tracé à l'écran (voir le composant) : le tiret qui le dessine à l'arrivée. */
+  --pp-dash: calc(var(--ring) * 1em);
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.pp-gain-label {
+  max-width: 15em;
+  color: var(--ink-2);
+  font-size: var(--fs-lead);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+@media (min-width: 600px) {
+  .pp-gain {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 2.4vw, 32px);
+  }
+
+  .pp-figure {
+    --pp-share: 0.56;
+  }
+}
+
+@media (min-width: 1000px) {
+  .pp-lower {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(32px, 4vw, 64px);
+  }
+
+  .pp-figure {
+    --pp-share: 0.5;
+  }
+
+  .pp-gain-label {
+    max-width: 13em;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   La capture en scène
+   -------------------------------------------------------------------------- */
+.pp-stage {
+  padding-inline: clamp(8px, 2vw, 32px);
+}
+
+.pp-panel {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding: clamp(36px, 5vw, 72px) clamp(14px, 4.6vw, 80px) clamp(40px, 5.4vw, 76px);
+  border-radius: var(--radius-lg);
+  background: var(--tint);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.pp-orbits {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(116%, 720px);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.pp-orbit {
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.pp-orbit-a {
+  opacity: 0.5;
+}
+
+.pp-orbit-b {
+  opacity: 0.32;
+}
+
+.pp-spark {
+  position: absolute;
+  top: clamp(12px, 2.3vw, 38px);
+  right: clamp(18px, 3.4vw, 56px);
+  width: clamp(13px, 1.5vw, 22px);
+  height: auto;
+  color: var(--gold);
+}
+
+.pp-shot {
+  position: relative;
+  z-index: 1;
+  /* La capture tient toujours dans la hauteur de l'écran. */
+  width: min(100%, 1100px, (100vh - 150px) * 1.6);
+  width: min(100%, 1100px, (100svh - 150px) * 1.6);
+}
+
+/* Maquette dessinée : ses textes ont une taille fixe, elle garde donc sa mesure, au centre du panneau. */
+.pp-panel-drawn .pp-shot {
+  width: min(100%, 520px);
+}
+
+@media (min-width: 1000px) {
+  .pp-panel-drawn .pp-shot {
+    zoom: 1.3;
+  }
+}
+
+/* Les maquettes sont sur fond blanc : encre sombre, quel que soit le thème de la page. */
+.pp .mock {
+  --ink: var(--paper-ink);
+  --ink-2: var(--paper-ink-2);
+  --muted: var(--paper-muted);
+  --green: #0f7a5c;
+  max-width: none;
+  color: var(--paper-ink);
+  box-shadow: 0 36px 72px -40px rgba(0, 0, 0, 0.6);
+}
+
+.pp .mock-bar span,
+.pp .ordo-pick small,
+.pp .ordo-notif b {
+  font-size: 12px;
+}
+
+/* Extraits de code des maquettes « terminal » (librairie Python, scripts). */
+.pp .mock-ecoledirect .mock-body,
+.pp .mock-scripts .mock-body {
+  padding: 0;
+}
+
+.pp .code {
+  min-height: 190px;
+  margin: 0;
+  padding: 16px;
+  background: #0f1420;
+  color: #e6e9ef;
+  font-family: var(--font-code);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pp .c-muted {
+  color: #8a93a6;
+}
+
+.pp .c-key {
+  color: #b79cff;
+}
+
+.pp .c-str {
+  color: #8fe3b0;
+}
+
+.pp .c-ok {
+  color: #3ddc97;
+}
+
+@media (min-width: 900px) {
+  .pp .mock-shot .mock-bar {
+    gap: 8px;
+    padding: 14px 18px;
+  }
+
+  .pp .mock-shot .mock-bar i {
+    width: 11px;
+    height: 11px;
+  }
+
+  .pp .mock-shot .mock-bar span {
+    margin-left: 12px;
+    font-size: 13px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Le projet : résumé, point de départ, fonctionnalités, technologies
+   -------------------------------------------------------------------------- */
+.pp-body {
+  display: grid;
+  gap: clamp(40px, 4.6vw, 64px);
+  padding-block: clamp(56px, 6.2vw, 88px) clamp(56px, 5.6vw, 80px);
+}
+
+.pp-block {
+  display: grid;
+  align-content: start;
+  gap: clamp(14px, 1.5vw, 20px);
+}
+
+/* Intitulé de bloc : un h2 pour le plan de la page, mais à la taille d'une étiquette. */
+.pp-label {
+  font-family: var(--font-body);
+  font-optical-sizing: auto;
+  font-variation-settings: normal;
+  line-height: 1.5;
+}
+
+.pp-summary {
+  max-width: 25em;
+  font-family: var(--font-head);
+  font-size: clamp(1.375rem, 1.02rem + 1.46vw, 2.125rem);
+  font-weight: 340;
+  letter-spacing: -0.018em;
+  line-height: 1.24;
+  text-wrap: pretty;
+}
+
+.pp-sheet {
+  display: grid;
+  gap: clamp(36px, 4.6vw, 52px);
+}
+
+.pp-rule {
+  display: block;
+  height: 1px;
+  background: var(--line);
+}
+
+.pp-before {
+  max-width: 22em;
+  color: var(--ink-2);
+  font-family: var(--font-head);
+  font-size: clamp(1.25rem, 1.08rem + 0.72vw, 1.75rem);
+  font-weight: 340;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.pp-features li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: clamp(14px, 1.4vw, 19px);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+}
+
+.pp-features li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.pp-num {
+  color: var(--accent);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+}
+
+.pp-tech-body {
+  display: grid;
+  justify-items: start;
+  gap: clamp(20px, 2.2vw, 28px);
+}
+
+.pp-tech {
+  color: var(--ink-2);
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+}
+
+.pp-tech li {
+  display: inline;
+}
+
+/* Point médian collé au mot qui le précède : une ligne ne commence jamais par lui. */
+.pp-tech li:not(:last-child)::after {
+  content: "\00a0\00b7\0020";
+  color: var(--accent);
+}
+
+@media (min-width: 760px) {
+  .pp-sheet {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "rule rule"
+      "before features"
+      "tech features";
+    gap: clamp(36px, 3.2vw, 44px) var(--pp-col-gap);
+  }
+
+  .pp-rule {
+    grid-area: rule;
+  }
+
+  .pp-block-before {
+    grid-area: before;
+  }
+
+  .pp-block-features {
+    grid-area: features;
+  }
+
+  .pp-block-tech {
+    grid-area: tech;
+  }
+}
+
+/* Grand écran : une seule grille, 4 colonnes d'intitulés et de contexte, 8 de contenu. */
+@media (min-width: 1000px) {
+  .pp-block-summary,
+  .pp-sheet {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+
+  .pp-block-summary {
+    align-items: baseline;
+    column-gap: var(--pp-col-gap);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Projet suivant : un seul grand lien, puis le retour à la liste
+   -------------------------------------------------------------------------- */
+.pp-next {
+  border-top: 1px solid var(--line);
+}
+
+.pp-next-link {
+  position: relative;
+  display: block;
+  padding-block: clamp(40px, 4.6vw, 64px) clamp(44px, 5vw, 72px);
+}
+
+.pp-next-link:focus-visible {
+  outline-offset: -8px;
+}
+
+/* Voile à la teinte du projet suivant, au survol. */
+.pp-next-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tint);
+  opacity: 0;
+}
+
+.pp-next-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label arrow"
+    "name name";
+  align-items: center;
+  gap: clamp(14px, 2vw, 24px) 24px;
+  container-type: inline-size;
+}
+
+.pp-next-label {
+  grid-area: label;
+}
+
+.pp-next-name {
+  grid-area: name;
+  display: block;
+}
+
+.pp-next-arrow {
+  --pp-disc: clamp(48px, 6.2vw, 92px);
+  grid-area: arrow;
+  display: block;
+}
+
+.pp-next-disc {
+  display: grid;
+  place-items: center;
+  width: var(--pp-disc);
+  height: var(--pp-disc);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: clamp(1.25rem, 0.9rem + 1.2vw, 2rem);
+}
+
+@media (min-width: 760px) {
+  .pp-next-inner {
+    grid-template-areas:
+      "label label"
+      "name arrow";
+    align-items: end;
+    column-gap: 32px;
+  }
+
+  /* La flèche est à droite du nom : il a un peu moins de place. */
+  .pp-next-name {
+    --pp-fit: calc(var(--pp-room) - clamp(48px, 6.2vw, 92px) - 32px);
+  }
+}
+
+.pp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-block: clamp(12px, 1.4vw, 18px) clamp(32px, 3.6vw, 48px);
+  border-top: 1px solid var(--line);
+}
+
+/* Zone tactile de 44 px ; le filet du lien reste près du texte. */
+.pp-foot-link {
+  min-height: 44px;
+}
+
+.pp-foot-link::after {
+  bottom: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Survol (pointeur fin)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .pp-back {
+    transition: color 0.5s var(--ease-out);
+  }
+
+  .pp-back .arrow,
+  .pp-next-disc .arrow {
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .pp-back:hover {
+    color: var(--ink);
+  }
+
+  .pp-back:hover .arrow {
+    transform: translate3d(-4px, 0, 0);
+  }
+
+  .pp-next-link::before {
+    transition: opacity 0.6s var(--ease-out);
+  }
+
+  .pp-next-disc {
+    transition:
+      background-color 0.5s var(--ease-out),
+      border-color 0.5s var(--ease-out),
+      color 0.5s var(--ease-out);
+  }
+
+  .pp-next-link:hover::before {
+    opacity: 1;
+  }
+
+  .pp-next-link:hover .pp-next-disc {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .pp-next-link:hover .pp-next-disc .arrow {
+    transform: translate3d(5px, 0, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mouvement (seulement avec html[data-motion])
+   -------------------------------------------------------------------------- */
+
+/* Arrivée du haut de page : 1,2 s au plus, sans JavaScript. */
+html[data-motion] .pp-hero[data-intro] .pp-top,
+html[data-motion] .pp-hero[data-intro] .pp-meta {
+  animation: pp-fade 0.7s var(--ease-out-soft) both;
+}
+
+html[data-motion] .pp-hero[data-intro] .pp-meta {
+  animation-delay: 0.08s;
+}
+
+html[data-motion] .pp-hero[data-intro] .pp-title .w-in {
+  animation: pp-word 0.85s var(--ease-out) both;
+  animation-delay: calc(60ms + var(--i) * 45ms);
+}
+
+html[data-motion] .pp-hero[data-intro] .pp-lower::before {
+  transform-origin: left center;
+  animation: pp-rule 0.9s var(--ease-out) 0.2s both;
+}
+
+html[data-motion] .pp-hero[data-intro] .pp-subtitle {
+  animation: pp-rise 0.8s var(--ease-out) 0.26s both;
+}
+
+html[data-motion] .pp-hero[data-intro] .pp-gain {
+  animation: pp-rise 0.8s var(--ease-out) 0.34s both;
+}
+
+/* L'orbite du chiffre se trace ; une fois tracée, le trait redevient plein (plus de tiret). */
+html[data-motion] .pp-hero[data-intro] .pp-ring path {
+  animation: pp-draw 0.8s var(--ease-in-out) 0.4s backwards;
+}
+
+/* Le filet est un pseudo-élément : il attend lui aussi que le rideau de transition soit levé. */
+html[data-hold] .pp-hero[data-intro] .pp-lower::before {
+  animation-play-state: paused;
+}
+
+@keyframes pp-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pp-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pp-word {
+  from {
+    transform: translate3d(0, 120%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes pp-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes pp-draw {
+  from {
+    stroke-dasharray: var(--pp-dash);
+    stroke-dashoffset: var(--pp-dash);
+  }
+  to {
+    stroke-dasharray: var(--pp-dash);
+    stroke-dashoffset: 0;
+  }
+}
+
+/* La capture en scène : --p va de 0 (haut de la page) à 1 (le panneau est sorti par le haut).
+   Elle part réduite et basse, et se cale à sa taille quand le panneau arrive au milieu de l'écran. */
+html[data-motion] .pp-shot {
+  --pp-a: clamp(0, calc(var(--p, 0) / 0.36), 1);
+  --pp-e: calc(1 - pow(1 - var(--pp-a), 2));
+  transform: translate3d(0, calc((1 - var(--pp-e)) * 7%), 0) scale(calc(0.86 + 0.14 * var(--pp-e)));
+  transform-origin: 50% 100%;
+}
+
+html[data-motion] .pp-panel[data-live] .pp-shot {
+  will-change: transform;
+}
+
+/* Les deux orbites se tracent derrière elle, l'une après l'autre. */
+html[data-motion] .pp-orbit-a {
+  --draw: clamp(0, calc(var(--p, 0) / 0.34), 1);
+}
+
+html[data-motion] .pp-orbit-b {
+  --draw: clamp(0, calc((var(--p, 0) - 0.06) / 0.34), 1);
+}

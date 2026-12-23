@@ -286,11 +286,11 @@ html[data-motion] .hero[data-intro] .orbit-a,
 html[data-motion] .hero[data-intro] .orbit-c {
   --dash: 1;
   stroke-dasharray: var(--dash);
-  animation: hero-draw 1.7s var(--ease-in-out) 0.15s both;
+  animation: hero-draw 1.4s var(--ease-in-out) 0.1s both;
 }
 
 html[data-motion] .hero[data-intro] .orbit-c {
-  animation-delay: 0.4s;
+  animation-delay: 0.3s;
 }
 
 html[data-motion] .hero[data-intro] .hero-star {

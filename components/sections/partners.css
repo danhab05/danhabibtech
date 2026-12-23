@@ -1,1 +1,244 @@
-/* partners */
+/* ==========================================================================
+   Partenaires — « Ils nous font confiance ».
+   Repos : quatre partenaires séparés par des filets, sous un arc d'orbite très plat.
+           Une rangée sur ordinateur, 2 × 2 sur tablette et Fold ouvert, une colonne sur téléphone.
+   Défilement : l'arc se trace de gauche à droite pendant que la section monte (réversible).
+   Entrée : le libellé en fondu, les partenaires en cascade (révélations du socle).
+   ========================================================================== */
+
+.partners {
+  /* Gouttière entre deux partenaires : le filet passe en son milieu. */
+  --partner-gap: clamp(32px, 4vw, 64px);
+  /* Peu de marge propre : la phrase d'introduction (au-dessus) et les projets (au-dessous) apportent déjà les leurs. */
+  padding: clamp(4px, 1.2vw, 16px) 0 clamp(8px, 1.8vw, 28px);
+  /* L'arc va d'un bord de l'écran à l'autre : ce qui dépasse (barre de défilement) est rogné ici. */
+  overflow-x: clip;
+}
+
+/* --------------------------------------------------------------------------
+   Le filet-orbite
+   -------------------------------------------------------------------------- */
+.partner-orbit {
+  height: clamp(20px, 3.2vw, 56px);
+  margin: 6px calc(50% - 50vw) 0;
+  pointer-events: none;
+}
+
+.partner-orbit svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.partner-orbit path {
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+   Un partenaire : nom, mention, ce que nous avons fait, adresse du site
+   -------------------------------------------------------------------------- */
+.partner-list {
+  display: grid;
+  margin-top: 4px;
+}
+
+.partner-list > li {
+  position: relative;
+  display: grid;
+}
+
+.partner {
+  display: flex;
+  flex-direction: column;
+  padding-block: 16px 17px;
+}
+
+.partner-name {
+  font-family: var(--font-head);
+  font-optical-sizing: auto;
+  font-size: var(--fs-h3);
+  font-weight: 380;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  transition: color 0.5s var(--ease-out);
+}
+
+.partner-name-end {
+  white-space: nowrap;
+}
+
+/* La couleur du partenaire, en un seul point : une étoile en exposant du nom. */
+.partner-star {
+  display: inline-block;
+  width: 0.36em;
+  height: 0.36em;
+  margin-left: 0.2em;
+  vertical-align: 0.5em;
+  color: var(--partner-accent, var(--accent));
+}
+
+.partner-logo {
+  width: auto;
+  height: 2.25rem;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.partner-tagline {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.partner-work {
+  max-width: 34em;
+  margin-top: 8px;
+  color: var(--ink-2);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* L'adresse se cale en bas de la colonne : les quatre liens restent sur une même ligne. */
+.partner-url {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.partner-arrow {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--accent);
+  transition: transform 0.5s var(--ease-out);
+}
+
+/* Survol d'un partenaire qui a un site : le nom se dore, la flèche s'écarte. Rien d'autre. */
+@media (hover: hover) {
+  a.partner:hover .partner-name {
+    color: var(--accent);
+  }
+
+  html[data-motion] a.partner:hover .partner-arrow {
+    transform: translate3d(0.2em, -0.2em, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Téléphone : une colonne, quatre lignes séparées par des filets
+   -------------------------------------------------------------------------- */
+@media (max-width: 639.98px) {
+  .partner-list > li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  /* Les lignes entrent une à une avec le défilement : la cascade se resserre. */
+  html[data-motion] .partner-list > li {
+    --stagger: 40ms;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   À partir de 640 px : les filets passent au milieu des gouttières
+   -------------------------------------------------------------------------- */
+@media (min-width: 640px) {
+  .partner-list {
+    column-gap: var(--partner-gap);
+    margin-top: 12px;
+  }
+
+  .partner-list > li::before,
+  .partner-list > li::after {
+    position: absolute;
+    background: var(--line);
+  }
+}
+
+/* Tablette, Fold ouvert : 2 × 2, un filet vertical et un filet horizontal qui se croisent. */
+@media (min-width: 640px) and (max-width: 1199.98px) {
+  .partner-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .partner {
+    padding-block: 26px 30px;
+  }
+
+  .partner-list > li:nth-child(even)::before {
+    content: "";
+    top: 0;
+    bottom: 0;
+    left: calc(var(--partner-gap) / -2);
+    width: 1px;
+  }
+
+  .partner-list > li:nth-child(3)::after {
+    content: "";
+    top: 0;
+    left: 0;
+    width: calc(200% + var(--partner-gap));
+    height: 1px;
+  }
+
+  /* La seconde rangée entre à son tour : sa cascade repart de zéro. */
+  html[data-motion] .partner-list > li:nth-child(n + 3) {
+    --d: -160ms;
+  }
+}
+
+/* Ordinateur : une seule rangée de quatre colonnes. */
+@media (min-width: 1200px) {
+  /* Le libellé n'occupe que le premier cinquième de la largeur : l'arc remonte à sa hauteur, plus loin à droite. */
+  .partner-orbit {
+    margin-top: -4px;
+  }
+
+  .partner-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 30px;
+  }
+
+  .partner {
+    padding-block: 4px 8px;
+  }
+
+  /* Le corps suit la largeur de la colonne : « Pharmacie Centrale » tient toujours sur la première ligne. */
+  .partner-name {
+    font-size: min(var(--fs-h3), 2.15vw);
+  }
+
+  .partner-list > li + li::before {
+    content: "";
+    top: 0;
+    bottom: 0;
+    left: calc(var(--partner-gap) / -2);
+    width: 1px;
+  }
+
+  .partner-tagline {
+    margin-top: 8px;
+  }
+
+  /* Colonnes étroites : le texte courant reste à 16 px pour garder une trentaine de signes par ligne. */
+  .partner-work {
+    margin-top: 20px;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .partner-url {
+    padding-top: 26px;
+  }
+}

@@ -1,8 +1,11 @@
 import ProjectCard from "./ProjectCard";
-import { githubRepos, olderProjects, projects } from "@/lib/data";
+import { projects } from "@/lib/data";
 import "./projects.css";
 
-/** Les projets phares (pile de cartes), puis les autres projets et l'open source. */
+/**
+ * Les projets phares : une pile de grandes feuilles. Chaque feuille se colle sous l'en-tête
+ * et la suivante vient la recouvrir (voir projects.css) ; sans animation, elles se suivent simplement.
+ */
 export default function Projects() {
   return (
     <section className="projects" id="projets" aria-labelledby="projets-title">
@@ -16,42 +19,11 @@ export default function Projects() {
           </h2>
         </div>
 
+        {/* Les feuilles restent sœurs, dans un bloc ordinaire : c'est ce qui leur permet de se recouvrir. */}
         <div className="project-list">
           {projects.map((p, i) => (
             <ProjectCard project={p} index={i} key={p.id} />
           ))}
-        </div>
-
-        <div className="older">
-          <div className="section-head">
-            <p className="label" data-reveal="fade">
-              Et aussi
-            </p>
-            <h2 data-reveal="lines">Nos autres projets</h2>
-          </div>
-          <div className="older-grid">
-            {olderProjects.map((p, i) => (
-              <ProjectCard project={p} index={projects.length + i} compact key={p.id} />
-            ))}
-          </div>
-          <details className="open-source">
-            <summary>
-              <span>Nos autres projets open source</span>
-              <span className="open-source-mark" aria-hidden="true" />
-            </summary>
-            <ul>
-              {githubRepos.map((r) => (
-                <li key={r.name}>
-                  <a href={r.url} target="_blank" rel="noopener noreferrer">
-                    <strong>
-                      {r.name} <span aria-hidden="true">↗</span>
-                    </strong>
-                    <span>{r.description}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </details>
         </div>
       </div>
     </section>

@@ -1,1 +1,283 @@
-/* method */
+/* ==========================================================================
+   Méthode — « Comment ça se passe ».
+   Repos : quatre étapes reliées par un tracé doré, une étoile par étape sur le tracé.
+     · téléphone (moins de 680 px) : un fil descend le long du bord gauche, d'étoile en étoile ;
+       chiffre et titre sur une ligne, texte dessous ;
+     · tablette, Fold ouvert (680 à 1099 px) : le même fil, une ligne par étape (chiffre, titre, texte) ;
+     · ordinateur (1100 px et plus) : une orbite traverse l'écran, les quatre colonnes suivent sa pente.
+   Défilement (la seule idée de mouvement) : le tracé se dessine, chaque étoile s'allume
+   quand le trait l'atteint ; on remonte, tout se rejoue à l'envers.
+   Entrée : le titre sort de son masque, les textes des étapes montent en cascade.
+   ========================================================================== */
+
+.method {
+  position: relative;
+  /* Le panneau clair de la section précédente déborde sur le haut de celle-ci : grand espace,
+     aucun fond propre (celui de la page) et rien de décoratif avant le titre. */
+  padding: var(--section) 0 clamp(64px, 8vw, 132px);
+  overflow-x: clip;
+}
+
+.method-track {
+  position: relative;
+  margin-top: var(--block);
+  --num: 3.25rem; /* corps du chiffre */
+  --star: 16px; /* taille d'une étoile */
+  --star-top: calc((var(--num) - var(--star)) / 2); /* son bord haut dans l'étape : centrée sur le chiffre */
+  --axis: 8px; /* abscisse du fil */
+  --clear: 7px; /* respiration entre le fil et une étoile */
+  --gap: 34px; /* entre deux étapes */
+}
+
+/* --------------------------------------------------------------------------
+   Le tracé
+   -------------------------------------------------------------------------- */
+.method-line {
+  stroke: var(--gold);
+  stroke-width: 1.4;
+  opacity: 0.6;
+}
+
+/* Sous le trait doré, le même chemin en filet : la trajectoire se lit avant d'être tracée. */
+.method-ghost {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+/* Fil vertical : un segment par étape, de son étoile à la suivante (juste, quelle que soit la hauteur des textes). */
+.method-rail {
+  position: absolute;
+  top: calc(var(--star-top) + var(--star) + var(--clear));
+  left: calc(var(--axis) - 1px);
+  width: 2px;
+  height: calc(100% + var(--gap) - var(--star) - 2 * var(--clear));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.method-orbit {
+  display: none;
+}
+
+.method-star {
+  position: absolute;
+  top: var(--star-top);
+  left: calc(var(--axis) - var(--star) / 2);
+  width: var(--star);
+  height: var(--star);
+  overflow: visible;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Les étapes — téléphone : le chiffre et le titre sur une ligne, le texte dessous.
+   -------------------------------------------------------------------------- */
+.method .steps {
+  display: grid;
+  row-gap: var(--gap);
+}
+
+.method-step {
+  position: relative;
+  padding-left: 38px;
+}
+
+.method-body {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
+}
+
+.method-num {
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-optical-sizing: auto;
+  font-size: var(--num);
+  font-weight: 300;
+  font-variant-numeric: lining-nums;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.method-body p {
+  grid-column: 1 / -1;
+  max-width: 34em;
+  margin-top: 8px;
+  color: var(--ink-2);
+  /* Deux ou trois lignes de même longueur plutôt qu'une dernière ligne de deux mots. */
+  text-wrap: balance;
+}
+
+/* --------------------------------------------------------------------------
+   Tablette, Fold ouvert (à partir de 680 px) : une ligne par étape — chiffre, titre, texte.
+   -------------------------------------------------------------------------- */
+@media (min-width: 680px) {
+  .method-track {
+    --num: clamp(3.5rem, 8vw, 4rem);
+    --star: 18px;
+    --axis: 9px;
+    --gap: 44px;
+  }
+
+  .method-step {
+    padding-left: clamp(44px, 6vw, 56px);
+  }
+
+  /* Chiffre | titre | texte. La colonne du titre ne descend pas sous la largeur de son mot le plus long :
+     sur un Fold ouvert (690 px), le reste va au texte, qui tient en trois lignes au plus. */
+  .method-body {
+    grid-template-columns: calc(var(--num) * 1.1) minmax(11.5rem, 0.62fr) minmax(0, 1fr);
+    column-gap: clamp(20px, 3.4vw, 40px);
+  }
+
+  .method-body p {
+    grid-column: 3;
+    margin-top: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Ordinateur : quatre colonnes accrochées à l'orbite.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1100px) {
+  /* Les colonnes de droite finissent plus haut que celles de gauche : la marge basse est réduite d'autant. */
+  .method {
+    padding-bottom: clamp(56px, 5.4vw, 88px);
+  }
+
+  .method-track {
+    /* Un centième de la largeur de la piste : l'unité du tracé (repère 1000 × 100). */
+    --u: calc(min(var(--wrap), 100vw - 2 * var(--gutter)) / 100);
+    --star: 20px;
+    /* L'arc monte vers la droite, là où le titre s'arrête : la piste peut se rapprocher de lui. */
+    margin-top: clamp(24px, 2.4vw, 40px);
+  }
+
+  .method-orbit {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: calc(10 * var(--u));
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Le repère de l'orbite est agrandi sans déformation (la boîte a ses proportions) : le trait doré garde
+     l'épaisseur du repère (1 unité, soit 1 à 1,5 px selon l'écran) et se dessine comme un tracé ordinaire. */
+  .method-orbit path {
+    stroke-linecap: round;
+  }
+
+  .method-orbit .method-line {
+    stroke-width: 1;
+  }
+
+  .method-orbit .method-ghost {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .method-rail {
+    display: none;
+  }
+
+  .method .steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 0;
+  }
+
+  .method-step {
+    /* Hauteur de l'étoile sur l'arc : toute la colonne descend d'autant. */
+    --drop: calc(var(--y) * 0.1 * var(--u));
+    padding: 0 clamp(24px, 2.8vw, 56px) 0 0;
+  }
+
+  .method-star {
+    top: var(--drop);
+    left: calc(var(--from) * var(--u));
+    /* Centrée sur son point de l'arc. */
+    margin: calc(var(--star) / -2);
+    /* Le trait s'interrompt autour de l'étoile. */
+    border-radius: 50%;
+    background: var(--bg);
+    box-shadow: 0 0 0 9px var(--bg);
+  }
+
+  /* Une marge, pas un remplissage : le bloc commence à son chiffre, il se révèle donc quand le chiffre entre à l'écran. */
+  .method-body {
+    display: block;
+    margin-top: calc(var(--drop) + 34px);
+  }
+
+  .method-num {
+    display: block;
+    /* Plus de 72 px de corps : taille optique figée, comme la classe .display du socle (déliés lisibles). */
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 72;
+    font-size: clamp(4.75rem, 2.6rem + 3.2vw, 6.25rem);
+    line-height: 0.92;
+  }
+
+  .method-body h3 {
+    margin-top: 14px;
+  }
+
+  .method-body p {
+    max-width: 19em;
+    margin-top: 12px;
+  }
+}
+
+/* Là où elles existent, les unités de conteneur donnent la largeur exacte de la piste. */
+@supports (width: 1cqw) {
+  @media (min-width: 1100px) {
+    .method-track {
+      container-type: inline-size;
+    }
+
+    .method-orbit,
+    .method .steps {
+      --u: 1cqw;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Défilement : le tracé se dessine (data-draw), les étoiles s'allument à son passage.
+   --at : progression à laquelle le trait atteint l'étoile ; --win : durée de l'allumage.
+   Fil vertical : --pace est la part du défilement entre deux étoiles ; la pointe du trait reste
+   ainsi vers les sept dixièmes de la hauteur de l'écran pendant qu'on descend.
+   -------------------------------------------------------------------------- */
+html[data-motion] .method-step {
+  --pace: 0.213;
+  --at: calc(0.21 + var(--i) * var(--pace));
+  --win: 0.05;
+}
+
+html[data-motion] .method-star {
+  --lit: clamp(0, calc((var(--p, 0) - var(--at)) / var(--win) + 0.5), 1);
+  opacity: calc(0.4 + 0.6 * var(--lit));
+  transform: rotate(calc((var(--lit) - 1) * 45deg)) scale(calc(0.6 + 0.4 * var(--lit)));
+}
+
+/* Le segment part quand son étoile est allumée et arrive quand la suivante commence à l'être. */
+html[data-motion] .method-rail .method-line {
+  --draw: clamp(0, calc((var(--p, 0) - var(--at) - var(--win) / 2) / (var(--pace) - var(--win))), 1);
+}
+
+@media (min-width: 1100px) {
+  /* --s : part de l'orbite déjà tracée quand le trait atteint l'étoile (calculée dans Method.tsx).
+     Le trait part à 0,2 et finit à 1 : les quatre étoiles s'allument sur environ 240 px de défilement. */
+  html[data-motion] .method-step {
+    --at: calc(0.2 + var(--s) * 0.8);
+    --win: 0.04;
+  }
+
+  html[data-motion] .method-orbit .method-line {
+    --draw: clamp(0, calc((var(--p, 0) - 0.2) / 0.8), 1);
+  }
+}

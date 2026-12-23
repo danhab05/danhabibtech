@@ -1,12 +1,16 @@
+import type { CSSProperties } from "react";
 import { faq } from "@/lib/data";
 import "./faq.css";
 
-/** Questions fréquentes : des <details> natifs, utilisables sans JavaScript. */
+/**
+ * Questions fréquentes : un passage calme, sans mouvement lié au défilement.
+ * Des <details> natifs (utilisables sans JavaScript) ; chaque ligne monte à son tour à l'entrée dans l'écran.
+ */
 export default function Faq() {
   return (
     <section className="faq-section" id="faq" aria-labelledby="faq-title">
       <div className="wrap faq-grid">
-        <div className="section-head">
+        <div className="section-head faq-head">
           <p className="label" data-reveal="fade">
             FAQ
           </p>
@@ -15,13 +19,19 @@ export default function Faq() {
           </h2>
         </div>
         <div className="faq-list">
-          {faq.map((item) => (
-            <details key={item.question}>
-              <summary>
-                <span>{item.question}</span>
+          {faq.map((item, i) => (
+            <details
+              className="faq-item"
+              key={item.question}
+              data-reveal="rise"
+              style={{ "--i": i } as CSSProperties}
+            >
+              <summary className="faq-question">
+                <span className="faq-question-text">{item.question}</span>
+                {/* Deux traits fins : « + » fermé, « × » ouvert. */}
                 <span className="faq-mark" aria-hidden="true" />
               </summary>
-              <p>{item.answer}</p>
+              <p className="faq-answer">{item.answer}</p>
             </details>
           ))}
         </div>

@@ -1,1 +1,181 @@
-/* services */
+/* ==========================================================================
+   Services — le passage clair de la page : un panneau de papier ivoire posé sur le noir.
+   Repos : grand titre, six services séparés par des filets (une colonne sur téléphone, 2 × 3 au-delà,
+   à droite du titre sur ordinateur), puis les technologies en signature, sur toute la largeur.
+   Défilement — la seule idée de mouvement : les bords haut et bas du panneau sont bombés (un arc
+   d'ellipse plus large que l'écran) et s'aplatissent à mesure qu'ils montent dans l'écran.
+   Sans animation (pas de JavaScript, mouvement réduit) : les bords sont droits.
+   ========================================================================== */
+
+.services-section {
+  /* Flèche des bords courbes (moins haute sur téléphone). */
+  --services-arc: clamp(28px, 6.6vw, 112px);
+  position: relative;
+  /* Le panneau passe au-dessus de ses voisines : ses bords bombés ne sont jamais recouverts
+     (et il forme le contexte d'empilement dans lequel les calottes passent sous son contenu). */
+  z-index: 1;
+  /* Le panneau réserve lui-même, en noir, la place de ses deux bords courbes : ils ne recouvrent
+     jamais le contenu des sections voisines, quelles que soient leurs marges. */
+  margin-block: var(--services-arc);
+  padding: clamp(56px, 8.4vw, 104px) 0 clamp(52px, 7.6vw, 96px);
+}
+
+/* --------------------------------------------------------------------------
+   Liste : des filets et de la typographie
+   -------------------------------------------------------------------------- */
+.services {
+  /* Une colonne : chaque ligne entre seule à l'écran, sans attendre la précédente. */
+  --stagger: 0ms;
+  display: grid;
+  margin-top: clamp(28px, 4.4vw, 56px);
+}
+
+.services li {
+  position: relative;
+}
+
+.services .service-rule {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.services .service-body {
+  display: grid;
+  grid-template-columns: 2.125rem minmax(0, 1fr);
+  align-items: baseline;
+  row-gap: 5px;
+  padding-block: 16px 18px;
+}
+
+.services .service-num {
+  color: var(--accent);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Un cran sous --fs-h3 : chaque titre tient sur une ligne, même dans les colonnes étroites de l'ordinateur. */
+.services h3 {
+  font-size: clamp(1.375rem, 1.27rem + 0.45vw, 1.75rem);
+}
+
+.services p {
+  grid-column: 2;
+  color: var(--ink-2);
+  /* Colonnes étroites : le texte reste à 16 px à toutes les largeurs. */
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------------------
+   Technologies : la signature, en bas du panneau
+   -------------------------------------------------------------------------- */
+.services-stack {
+  position: relative;
+  margin-top: clamp(28px, 4vw, 56px);
+  padding-top: clamp(18px, 2.2vw, 30px);
+}
+
+.services-stack .services-stack-rule {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.services-stack .label {
+  margin-bottom: clamp(10px, 1.1vw, 16px);
+}
+
+.services-stack-list {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 1.12rem + 1.62vw, 2.75rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.24;
+}
+
+/* --------------------------------------------------------------------------
+   Fold ouvert, tablette : deux colonnes de trois services
+   -------------------------------------------------------------------------- */
+@media (min-width: 700px) {
+  .services {
+    --stagger: 80ms;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 48px);
+  }
+
+  .services .service-body {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    row-gap: 8px;
+    padding-block: 20px 26px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Ordinateur : le titre à gauche, la liste à droite. Pas avant 1280 px : en dessous, les deux colonnes
+   de la liste seraient trop étroites pour tenir chaque titre de service sur une ligne.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1280px) {
+  .services-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 4vw, 72px);
+    align-items: start;
+  }
+
+  .services {
+    margin-top: 0;
+  }
+
+  .services-stack {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Bords courbes : sur chaque bord, la calotte d'une ellipse de papier plus large que l'écran (140 %).
+   La boîte est à cheval sur le bord du panneau : une flèche au-dehors (l'arc, qui rejoint le bord droit
+   aux deux coins de l'écran), une flèche au-dedans (papier sur papier : jamais de liseré noir).
+   Rien n'est affiché tant que le moteur n'anime pas : les bords restent droits.
+   -------------------------------------------------------------------------- */
+.services-arc {
+  /* Demi-axe vertical de l'ellipse, pour une largeur de 140 % : flèche ÷ (1 − √(1 − (50 / 70)²)). */
+  --services-ry: calc(var(--services-arc) * 3.332);
+  position: absolute;
+  left: 0;
+  /* Au-dessus du fond du panneau, sous son contenu : la moitié intérieure ne recouvre aucun texte. */
+  z-index: -1;
+  display: none;
+  width: 100%;
+  height: calc(var(--services-arc) * 2);
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.services-arc-top {
+  top: calc(var(--services-arc) * -1);
+  clip-path: ellipse(70% var(--services-ry) at 50% var(--services-ry));
+}
+
+.services-arc-bottom {
+  bottom: calc(var(--services-arc) * -1);
+  clip-path: ellipse(70% var(--services-ry) at 50% calc(100% - var(--services-ry)));
+}
+
+/* Défilement : la calotte s'écrase sur le bord du panneau, qui passe par le milieu de la boîte
+   (--p : 0 quand le bord entre par le bas de l'écran, 1 une fois monté). Avant que le moteur ait
+   mesuré la page, le bord est droit, comme sans animation. */
+html[data-motion] .services-arc {
+  display: block;
+  transform: scaleY(calc(1 - var(--p, 1)));
+}
+
+html[data-motion] .services-arc[data-live] {
+  will-change: transform;
+}
