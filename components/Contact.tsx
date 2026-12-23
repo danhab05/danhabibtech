@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SITE, needTypes } from "@/lib/data";
+import "@/components/sections/contact.css";
 
 type Status = "idle" | "sending" | "sent" | "error";
 

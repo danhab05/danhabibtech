@@ -1,11 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
+import "@/components/motion/motion.css";
+import "@/components/mock.css";
+import MotionRoot from "@/components/motion/MotionRoot";
+import Footer from "@/components/site/Footer";
+import Header from "@/components/site/Header";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   variable: "--font-display",
+  display: "swap",
+});
+
+/** Sérif italique des mots mis en avant dans les titres. */
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -96,7 +110,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${display.variable} ${sans.variable}`}
+      className={`${display.variable} ${sans.variable} ${serif.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -106,8 +120,31 @@ export default function RootLayout({
             __html: `if(/(^|\\.)danhabib\\.dev$/.test(location.hostname))document.documentElement.dataset.brand="dan"`,
           }}
         />
+        {/* Animations : le drapeau est posé avant le premier rendu, sauf en mouvement réduit.
+            Garde-fou : si l'application ne démarre pas, il retombe et tout le contenu s'affiche. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(d){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.dataset.motion="on";setTimeout(function(){if(d.dataset.motion==="on")delete d.dataset.motion},4000)})(document.documentElement)`,
+          }}
+        />
+        {/* Sans JavaScript, le bouton de menu ne peut rien ouvrir : les liens restent affichés. */}
+        <noscript>
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `.menu-toggle{display:none}.topnav{display:flex}`,
+            }}
+          />
+        </noscript>
       </head>
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#content">
+          Aller au contenu
+        </a>
+        <Header />
+        {children}
+        <Footer />
+        <MotionRoot />
+      </body>
     </html>
   );
 }

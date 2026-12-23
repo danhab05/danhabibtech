@@ -235,6 +235,67 @@ test("opening a project plays the curtain, and going back returns to the list", 
   );
 });
 
+// Piège relevé pendant les essais : après un changement de page, le smooth scroll garde un instant
+// la hauteur de l'ancienne page et s'arrête trop haut ; au retour, la position doit être rendue.
+test("a link to a section of another page lands on it, back and forward restore the place", async ({
+  page,
+}) => {
+  await page.goto("/projets/onzman");
+  await motionReady(page);
+  const link = page.locator('main a[href="/#contact"]').first();
+  await link.scrollIntoViewIfNeeded();
+  await settled(page, "[data-scrub]");
+  const before = await page.evaluate(() => Math.round(window.scrollY));
+  expect(before).toBeGreaterThan(200);
+
+  const contactTop = () =>
+    page.evaluate(() =>
+      Math.round(document.getElementById("contact")!.getBoundingClientRect().top),
+    );
+  await link.click();
+  await expect(page).toHaveURL(/\/#contact$/);
+  await expect(page.locator(".curtain")).toHaveAttribute("data-state", "idle", {
+    timeout: 8000,
+  });
+  const offset = await page.evaluate(() =>
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+  );
+  expect(offset).toBeGreaterThan(40);
+  // La section se cale juste sous l'en-tête, ou la page est arrivée en bas (dernière section).
+  const landed = () =>
+    page.evaluate((expected) => {
+      const top = document.getElementById("contact")!.getBoundingClientRect().top;
+      const atEnd =
+        window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2;
+      return Math.abs(top - expected) <= 2 || (atEnd && top > expected);
+    }, offset);
+  await expect.poll(landed, { timeout: 4000 }).toBe(true);
+  await expect(page.getByRole("heading", { name: "Parlons de votre projet" })).toBeInViewport();
+  const arrival = await contactTop();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/projets\/onzman$/);
+  await expect(page.locator("h1")).toContainText("OnZman");
+  await expect
+    .poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 5000 })
+    .toBeGreaterThan(before - 60);
+  expect(await page.evaluate(() => Math.round(window.scrollY))).toBeLessThan(before + 60);
+
+  await page.goForward();
+  await expect(page).toHaveURL(/\/#contact$/);
+  await expect.poll(contactTop, { timeout: 5000 }).toBeLessThanOrEqual(arrival + 60);
+  expect(await contactTop()).toBeGreaterThanOrEqual(arrival - 60);
+});
+
+// Leçon de l'ancienne version animée (21 écrans sur ordinateur, 25 sur mobile) : les scènes
+// animées ne rallongent pas la page. Plafond : la hauteur du site d'avant la refonte.
+test("the page is not longer than before the redesign", async ({ page }, info) => {
+  await page.goto("/");
+  await motionReady(page);
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(height).toBeLessThanOrEqual(info.project.name === "mobile" ? 15_500 : 11_400);
+});
+
 test("no horizontal overflow at any width, all along the page", async ({
   page,
 }, info) => {

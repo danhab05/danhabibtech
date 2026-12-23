@@ -29,6 +29,8 @@ export type Project = {
     | "scripts"
     | "notreretraite"
     | "onzman";
+  /** Adresse de la page du projet : /projets/<slug>. */
+  slug: string;
   /** Nom du produit ou du client, quand il existe. */
   name?: string;
   title: string;
@@ -52,6 +54,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "onzman",
+    slug: "onzman",
     name: "OnZman",
     title: "Le comptoir connecté des pharmacies",
     sector: "Pharmacies d'officine",
@@ -68,6 +71,7 @@ export const projects: Project[] = [
   },
   {
     id: "notreretraite",
+    slug: "notre-retraite",
     name: "Notre Retraite",
     title: "Simulateurs retraite et courtage",
     sector: "Courtier en assurance",
@@ -84,6 +88,7 @@ export const projects: Project[] = [
   },
   {
     id: "blg",
+    slug: "blg-immobilier",
     name: "BLG Immobilier",
     title: "Site d'immobilier neuf",
     sector: "Agence immobilière",
@@ -100,6 +105,7 @@ export const projects: Project[] = [
   },
   {
     id: "crm",
+    slug: "crm-immobilier",
     title: "CRM immobilier",
     sector: "Agence immobilière",
     year: "2026",
@@ -115,6 +121,7 @@ export const projects: Project[] = [
   },
   {
     id: "seloger",
+    slug: "facilitimo",
     name: "Facilitimo",
     title: "Annonces SeLoger en 1 clic",
     sector: "Agence immobilière",
@@ -131,6 +138,7 @@ export const projects: Project[] = [
   },
   {
     id: "cours",
+    slug: "assia",
     name: "Assia",
     title: "Plateforme de cours particuliers",
     sector: "Soutien scolaire",
@@ -147,6 +155,7 @@ export const projects: Project[] = [
   },
   {
     id: "covid",
+    slug: "tests-antigeniques",
     name: "Tests antigéniques",
     title: "Inscription et résultats automatiques",
     sector: "Une quinzaine de pharmacies",
@@ -167,6 +176,7 @@ export const projects: Project[] = [
 export const olderProjects: Project[] = [
   {
     id: "factures",
+    slug: "factures-vers-excel",
     title: "Factures vers Excel",
     sector: "Comptable",
     gain: "1 s",
@@ -181,6 +191,7 @@ export const olderProjects: Project[] = [
   },
   {
     id: "ordonnances",
+    slug: "ordonnance-pharmacie",
     title: "Ordonnance à la pharmacie",
     sector: "Pharmacie",
     gain: "1 clic",
@@ -194,6 +205,7 @@ export const olderProjects: Project[] = [
   },
   {
     id: "extractgrid",
+    slug: "extractgrid",
     name: "ExtractGrid",
     title: "Relevés bancaires vers Excel",
     sector: "Comptables et PME",
@@ -209,6 +221,7 @@ export const olderProjects: Project[] = [
   },
   {
     id: "ecoledirect",
+    slug: "ecoledirect",
     name: "EcoleDirect",
     title: "Librairie Python open source",
     sector: "Parents et étudiants",
@@ -223,6 +236,7 @@ export const olderProjects: Project[] = [
   },
   {
     id: "scripts",
+    slug: "automatisation-scraping",
     name: "Automatisation & scraping",
     title: "Missions sur mesure",
     sector: "Agences et back-offices",
@@ -236,6 +250,25 @@ export const olderProjects: Project[] = [
     link: null,
   },
 ];
+
+/** Les 12 projets, dans l'ordre d'affichage : projets phares puis autres projets. */
+export const allProjects: Project[] = [...projects, ...olderProjects];
+
+/** Nom affiché d'un projet : celui du produit ou du client, sinon son titre. */
+export const projectName = (p: Project) => p.name ?? p.title;
+
+export const projectBySlug = (slug: string) =>
+  allProjects.find((p) => p.slug === slug);
+
+/** Projet suivant dans la liste (le dernier renvoie au premier). */
+export const nextProject = (p: Project) =>
+  allProjects[(allProjects.indexOf(p) + 1) % allProjects.length];
+
+/** Projet précédent dans la liste (le premier renvoie au dernier). */
+export const previousProject = (p: Project) =>
+  allProjects[
+    (allProjects.indexOf(p) - 1 + allProjects.length) % allProjects.length
+  ];
 
 /** Entreprises avec qui nous travaillons. `logo` : chemin dans /public, sinon logo texte. */
 export const partners: {

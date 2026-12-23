@@ -114,3 +114,39 @@ test("project pages stay complete without JavaScript and in reduced motion", asy
   await expect(page).toHaveURL(/\/#projets$/);
   await expect(page.locator(".project-card")).toHaveCount(12);
 });
+
+// Chrome force le HTTPS sur les domaines .dev : on fait passer toutes les requêtes de la page
+// pour danhabib.dev côté serveur (middleware → variantes /dan…) et on fait reconnaître
+// l'hôte de test au script de marque.
+test("on danhabib.dev, a project opened from the list stays signed « Dan Habib »", async ({
+  page,
+  baseURL,
+}) => {
+  const origin = new URL(baseURL!).origin;
+  await page.route(
+    (url) => url.origin === origin && !url.pathname.startsWith("/_next/static/"),
+    async (route) => {
+      const res = await route.fetch({
+        headers: { ...route.request().headers(), host: "danhabib.dev" },
+      });
+      if (!(res.headers()["content-type"] ?? "").includes("text/html")) {
+        return route.fulfill({ response: res });
+      }
+      const html = (await res.text()).replace(
+        String.raw`danhabib\.dev$`,
+        String.raw`127\.0\.0\.1$`,
+      );
+      await route.fulfill({ response: res, body: html });
+    },
+  );
+  await page.goto("/");
+  await expect(page).toHaveTitle(/^Dan Habib — /);
+  const link = page.locator('.project-card a[href="/projets/onzman"]').first();
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
+  await expect(page).toHaveURL(/\/projets\/onzman$/);
+  await expect(page.locator("h1")).toContainText("OnZman");
+  await expect(page).toHaveTitle(/OnZman.* \| Dan Habib$/);
+  await expect(page.locator(".topbar .brand-dan")).toBeVisible();
+  await expect(page.locator(".topbar .brand-novaor")).toBeHidden();
+});

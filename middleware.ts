@@ -3,17 +3,23 @@ import { NextResponse, type NextRequest } from "next/server";
 const isDanHabib = (host: string | null) =>
   /(^|\.)danhabib\.dev$/.test((host ?? "").split(":")[0]);
 
-/** danhabib.dev sert la variante /dan (titre « Dan Habib ») ; ailleurs, /dan renvoie à l'accueil. */
+/**
+ * danhabib.dev sert la variante /dan de chaque page (mêmes contenus, titres « Dan Habib ») :
+ * « / » → /dan, « /projets/x » → /dan/projets/x. Ailleurs, /dan… renvoie à l'adresse normale.
+ */
 export function middleware(request: NextRequest) {
   const dan = isDanHabib(request.headers.get("host"));
   const { pathname } = request.nextUrl;
-  if (pathname === "/" && dan) {
-    return NextResponse.rewrite(new URL("/dan", request.url));
+  const url = request.nextUrl.clone();
+  if (dan && (pathname === "/" || pathname.startsWith("/projets/"))) {
+    url.pathname = pathname === "/" ? "/dan" : `/dan${pathname}`;
+    return NextResponse.rewrite(url);
   }
-  if (pathname === "/dan" && !dan) {
-    return NextResponse.redirect(new URL("/", request.url), 308);
+  if (!dan && (pathname === "/dan" || pathname.startsWith("/dan/"))) {
+    url.pathname = pathname.slice("/dan".length) || "/";
+    return NextResponse.redirect(url, 308);
   }
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/", "/dan"] };
+export const config = { matcher: ["/", "/dan", "/dan/:path*", "/projets/:path*"] };
