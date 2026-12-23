@@ -133,7 +133,11 @@ export const settled = async (page: Page, selector: string) => {
   let previous = "";
   for (let i = 0; i < 50; i++) {
     const current = JSON.stringify(await visualState(page, selector));
-    if (current === previous) return JSON.parse(current) as string[];
+    // Une animation encore dans son délai de départ a l'air immobile : on attend aussi la fin de toutes celles en cours.
+    const busy = await page.evaluate(() =>
+      document.getAnimations().some((a) => a.playState === "running"),
+    );
+    if (!busy && current === previous) return JSON.parse(current) as string[];
     previous = current;
     await page.waitForTimeout(160);
   }

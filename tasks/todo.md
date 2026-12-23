@@ -42,20 +42,27 @@ Cette demande remplace la leçon « pas de scroll piloté ni de textes révélé
 - [x] Direction artistique (3 maquettes, choix « Orbite d'or »).
 - [x] Socle : tokens, moteur d'animation, primitives, en-tête/menu, curseur, rideau de transition — commit `fecfbf6`.
 - [x] Premier écran, phrase de présentation, pied de page, menu mobile.
-- [ ] Sections : partenaires, projets, autres projets, services, méthode, FAQ, contact (un agent par section).
+- [x] Sections : partenaires, projets, autres projets, services, méthode, FAQ, contact (un agent par section).
       En cours le 23/12 à 15 h 20 : six agents au travail, « autres projets » en file d'attente.
 - [x] Moteur, pendant ce temps : tracés à épaisseur constante (`--k`), décor qui suit la souris (`data-tilt`),
       révélations calculées sur la position de défilement (l'observateur seul répondait en retard sous
       WebKit), premier écran en paysage sur téléphone, page 404, tests ajoutés (tracé fermé, parallaxe,
       hauteur de page identique avec et sans animation, budget de longueur).
-- [ ] Revue contradictoire du moteur (mesures, navigation, accessibilité) : lancée le 23/12 à 15 h 05.
-- [ ] Pages projet, variantes danhabib.dev, SEO (sitemap, canonical, llms.txt, JSON-LD).
-- [ ] Intégration : lint, build, tests unitaires et navigateur au vert (total attendu vérifié).
-- [ ] Revue contradictoire (performance mobile, accessibilité, SEO, rendu, Firefox et WebKit) et corrections.
-- [ ] Mesure « après » : fluidité au défilement (CPU bridé, 344/390/800 px), Lighthouse mobile.
+- [x] Revue contradictoire du moteur (mesures, navigation, accessibilité) : lancée le 23/12 à 15 h 05.
+- [x] Pages projet, variantes danhabib.dev, SEO (sitemap, canonical, llms.txt, JSON-LD).
+- [x] Intégration : lint, build, tests unitaires et navigateur au vert (total attendu vérifié).
+- [x] Revue contradictoire (performance mobile, accessibilité, SEO, rendu, Firefox et WebKit) et corrections.
+- [x] Mesure « après » : fluidité au défilement (CPU bridé, 344/390/800 px), Lighthouse mobile.
 - [ ] PR, fusion, déploiement Coolify, vérification de novaor.fr et danhabib.dev.
 - [ ] Docs : `tasks/lessons.md` (fait), README (fait), `.opencode/codebase_map.md` (fait), `vercel.json` retiré (fait) ; reste le coffre.
 
 ## Review
 
-(à remplir à la livraison)
+Mesuré le 23/12/2026 sur le build de production local (Chrome, Firefox, WebKit ; pas de vrai téléphone).
+
+- Tests : 66/66 navigateur (33 ordinateur, 33 mobile), 7/7 unitaires, lint et build propres.
+- Fluidité au doigt, processeur ralenti ÷4, 390 et 344 px : 60 images/s, aucune tâche longue, comme l'ancien site.
+- Lighthouse mobile, ancien / nouveau en alternance : performance 80 et 84 / 89 et 79, accessibilité 96 / 97, SEO 100 / 100.
+- Reste signalé par Lighthouse : contraste des mots de la phrase de présentation tant que le défilement ne les a pas allumés.
+- Corrigé en revue : rideau bloqué sur les liens de section quand l'adresse porte « ?utm_source=… », rideau fermé après un retour arrière pendant un chargement, démarrage deux fois plus lent (mesure des tracés SVG).
+- Retour en arrière : annuler la PR de la refonte (une seule fusion).
