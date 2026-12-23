@@ -1,16 +1,39 @@
-# Refonte illustrée et calme
+# Refonte « pilotée par le défilement » (style landonorris.com) — 23/12/2026
 
-Référence : https://x.com/orseliyas/status/2097307376143773730.
-Hero illustré original, contenu éditorial ivoire/vert forêt, aucune animation imposée. Six projets, services, méthode, compétences, FAQ, contacts et routes SEO conservés. Statistiques et niveaux de compétence retirés pour alléger la présentation.
+Demande de Dan (23/12/2026) : refaire le site dans le style du site de Lando Norris.
+Six mécaniques demandées : scroll-scrubbing, smooth scroll, tracés SVG qui se dessinent,
+text reveal, parallaxe + micro-interactions, transitions de page.
+Cette demande remplace la leçon « pas de scroll piloté ni de textes révélés » (voir `tasks/lessons.md`).
 
-- [x] Référence inspectée et branche dédiée depuis origin/main.
-- [x] Illustration locale optimisée et refonte responsive.
-- [x] GSAP, Lenis, préloader, vidéo et curseur custom retirés.
-- [x] Test anti-animation RED puis GREEN ; contact honnête RED puis GREEN.
-- [x] Build, lint, test structurel et 8 tests Playwright réussis.
-- [x] Captures desktop/mobile, formulaire rempli et résultat inspectés.
-- [x] Revue indépendante : passed=true, aucun blocage.
-- [ ] PR, checks distants, merge et vérification production.
+## Décisions
+
+- On reprend les mécaniques, pas le design : identité NovaOr (noir, or, étoile et orbites).
+- Contenu de `lib/data.ts` inchangé (textes, ordre des projets). Seul ajout : un champ technique `slug`.
+- Transitions de page ⇒ nouvelles routes `/projets/[slug]` : 12 pages construites uniquement avec les champs
+  existants (aucun chiffre ni affirmation nouvelle). Variante danhabib.dev (`/dan/projets/[slug]`),
+  canonical, sitemap et llms.txt mis à jour.
+- Double marque : tout moment qui affiche le nom (rideau, pied de page, 404) a sa variante « Dan Habib » ;
+  le motif étoile/orbites est commun aux deux domaines.
+- Toujours pas de préchargeur. Le hero est lisible dès le premier rendu (animation CSS, sans attendre le JS).
+  Contenu complet sans JavaScript et en mouvement réduit.
+- Aucune boucle d'animation au repos : rien ne tourne quand on ne défile pas (piège constaté sur assia.school).
+- Pile : GSAP (ScrollTrigger, SplitText) + Lenis ; scènes épinglées en `position: sticky` ; ni canvas ni vidéo.
+
+## Étapes
+
+- [ ] Recherche : site de référence (ordinateur, mobile, technique), bonnes pratiques, historique du dépôt.
+- [ ] Contrat de tests réécrit, rouge d'abord (unitaires + navigateur).
+- [ ] Mesure « avant » : Lighthouse mobile de la production actuelle.
+- [ ] Direction artistique et storyboard (3 concepts, jury, synthèse).
+- [ ] Socle : tokens, moteur d'animation, primitives, en-tête/menu, curseur, rideau de transition.
+- [ ] Sections : hero, partenaires, projets, autres projets, services, méthode, FAQ, contact, pied de page.
+- [ ] Pages projet, variantes danhabib.dev, SEO (sitemap, canonical, llms.txt, JSON-LD).
+- [ ] Intégration : lint, build, tests unitaires et navigateur au vert (total attendu vérifié).
+- [ ] Revue contradictoire (performance mobile, accessibilité, SEO, rendu) et corrections.
+- [ ] Mesure « après » : Lighthouse mobile, fluidité au défilement (CPU bridé, 360/390/800 px).
+- [ ] PR, fusion, déploiement Coolify, vérification de novaor.fr et danhabib.dev.
+- [ ] Docs : `tasks/lessons.md`, README, `.opencode/codebase_map.md`, coffre, mémoire.
 
 ## Review
-Next.js mis à jour vers 15.5.25 ; PostCSS 8.5.28 en override pour corriger les vulnérabilités transitives. npm audit : zéro vulnérabilité. Aucun envoi serveur dans le formulaire : préparation mailto et message de statut explicite. Tests avec et sans JavaScript, mode mouvement réduit et viewport 320 px. Lien canonical et endpoints SEO validés. Captures : test-results/captures/ (hors Git). Livraison distante en cours.
+
+(à remplir à la livraison)

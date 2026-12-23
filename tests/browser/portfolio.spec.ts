@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { hiddenTexts, noHorizontalOverflow } from "./helpers";
 
 test("contact form sends the request to /api/contact", async ({
   page,
@@ -74,7 +75,7 @@ test("contact API rejects invalid requests", async ({ request }) => {
   expect([400, 500]).toContain(res.status());
 });
 
-test("native navigation, all projects, FAQ, SEO and static hero", async ({
+test("native navigation, all projects, FAQ and SEO", async ({
   page,
 }, info) => {
   const errors: string[] = [];
@@ -82,11 +83,13 @@ test("native navigation, all projects, FAQ, SEO and static hero", async ({
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("h1")).toContainText("travail répétitif");
-  await expect(page.locator(".hero .partner-list li")).toHaveCount(4);
+  await expect(page.locator(".partner-list li")).toHaveCount(4);
   await expect(page.locator(".project-card")).toHaveCount(12);
   await expect(page.locator(".project-card .mock")).toHaveCount(12);
+  // Chaque projet mène à sa page (transitions de page).
+  await expect(page.locator('.project-card a[href^="/projets/"]')).toHaveCount(12);
+  // Ni vidéo ni canvas : les animations reposent sur le texte, le SVG et les captures.
   await expect(page.locator("video, canvas")).toHaveCount(0);
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -177,5 +180,38 @@ test("reduced motion and narrow viewport never hide content", async ({
     ),
   ).toBe(true);
   await expect(page.locator("h1")).toBeVisible();
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await page.waitForLoadState("load");
+  await page.waitForTimeout(800);
+  // Mouvement réduit : aucun drapeau d'animation, pas de smooth scroll, pas de scène épinglée,
+  // tout le contenu est dans son état final sans avoir à défiler.
+  expect(
+    await page.evaluate(() => document.documentElement.dataset.motion),
+  ).toBeUndefined();
+  expect(
+    await page.evaluate(() => document.documentElement.classList.contains("lenis")),
+  ).toBe(false);
+  expect(
+    await page.evaluate(
+      () =>
+        [...document.querySelectorAll("[data-pin], [data-pin] *")].filter(
+          (n) => getComputedStyle(n).position === "sticky",
+        ).length,
+    ),
+  ).toBe(0);
+  expect(
+    await hiddenTexts(page, "h1, h2, h3, summary, .project-summary, .btn"),
+  ).toEqual([]);
+  expect(
+    await page.evaluate(() =>
+      [...document.querySelectorAll("[data-draw]")].every(
+        (p) => Math.abs(parseFloat(getComputedStyle(p).strokeDashoffset) || 0) < 0.01,
+      ),
+    ),
+  ).toBe(true);
+  expect(
+    await page.evaluate(
+      () => document.getAnimations().filter((a) => a.playState === "running").length,
+    ),
+  ).toBe(0);
+  expect(await noHorizontalOverflow(page)).toBe(true);
 });
