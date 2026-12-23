@@ -312,41 +312,6 @@
   font-size: 12px;
 }
 
-/* Extraits de code des maquettes « terminal » (librairie Python, scripts). */
-.pp .mock-ecoledirect .mock-body,
-.pp .mock-scripts .mock-body {
-  padding: 0;
-}
-
-.pp .code {
-  min-height: 190px;
-  margin: 0;
-  padding: 16px;
-  background: #0f1420;
-  color: #e6e9ef;
-  font-family: var(--font-code);
-  font-size: 12px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.pp .c-muted {
-  color: #8a93a6;
-}
-
-.pp .c-key {
-  color: #b79cff;
-}
-
-.pp .c-str {
-  color: #8fe3b0;
-}
-
-.pp .c-ok {
-  color: #3ddc97;
-}
-
 @media (min-width: 900px) {
   .pp .mock-shot .mock-bar {
     gap: 8px;

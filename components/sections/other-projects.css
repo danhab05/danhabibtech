@@ -1,1 +1,355 @@
-/* Autres projets et open source : styles à écrire. */
+/* ==========================================================================
+   Autres projets — une liste à filets, plus calme que la pile des projets phares.
+   Repos : une ligne par projet (numéro, nom, chiffre, capture, flèche).
+   Entrée : le filet se trace, la ligne monte. Défilement : la capture glisse dans son cadre.
+   Survol : la ligne se décale, son nom passe à l'or, la capture s'approche.
+   ========================================================================== */
+
+.older {
+  padding: calc(var(--section) * 0.62) 0 var(--section);
+}
+
+.older-list {
+  margin-top: var(--block);
+}
+
+.older-item {
+  position: relative;
+}
+
+.older-rule {
+  display: block;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+/* Téléphone : le texte à gauche, la capture à droite. */
+.older-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(104px, 31vw, 190px);
+  grid-template-areas:
+    "meta visual"
+    "heading visual"
+    "gain visual";
+  grid-template-rows: auto auto 1fr;
+  column-gap: 16px;
+  padding: 20px 0 22px;
+}
+
+.older-meta {
+  grid-area: meta;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.older-num {
+  color: var(--accent);
+}
+
+.older-sector {
+  color: var(--muted);
+}
+
+.older-heading {
+  grid-area: heading;
+  margin-top: 8px;
+}
+
+.older-heading h3 {
+  font-size: var(--fs-h3);
+  font-weight: 380;
+  text-wrap: pretty;
+}
+
+.older-heading p {
+  margin-top: 4px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.older-gain {
+  grid-area: gain;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.older-gain strong {
+  color: var(--accent);
+  font-size: 1.125rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   La capture, rognée dans un petit cadre 8:5
+   -------------------------------------------------------------------------- */
+.older-visual {
+  grid-area: visual;
+  position: relative;
+  align-self: center;
+  aspect-ratio: 8 / 5;
+  overflow: clip;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  container-type: inline-size;
+}
+
+/* À cette taille, la barre du navigateur n'est plus qu'un bruit : on ne garde que l'écran. */
+.older .mock {
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.older .mock-bar {
+  display: none;
+}
+
+/* Les captures sont en 8:5 : agrandies de 14 %, elles ont de quoi glisser sans découvrir le cadre. */
+.older .mock-shot {
+  position: absolute;
+  inset: -7%;
+  width: auto;
+}
+
+/* Les maquettes sont dessinées pour environ 420 px : on les réduit d'un bloc, dans leurs couleurs claires. */
+.older .mock:not(.mock-shot) {
+  --ink: var(--paper-ink);
+  --ink-2: var(--paper-ink-2);
+  --muted: var(--paper-muted);
+  --accent: var(--paper-accent);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 400px;
+  height: 270px;
+  color: var(--paper-ink);
+  translate: -50% -50%;
+  scale: 0.36;
+  scale: calc(100cqi / 392px);
+}
+
+.older .mock-body {
+  width: 100%;
+}
+
+.older .code {
+  height: 270px;
+  padding: 26px 22px;
+  font-size: 13px;
+}
+
+/* Le téléphone de l'ordonnance, entier dans le cadre, sur papier plutôt que sur blanc pur. */
+.older .mock-ordonnances {
+  height: 340px;
+  background: var(--paper);
+  scale: 0.28;
+  scale: calc(100cqi / 520px);
+  width: 540px;
+}
+
+.older .ordo-notif {
+  display: none;
+}
+
+html[data-motion] .older-visual .mock-shot {
+  transform: translate3d(0, calc((var(--p, 0) - 0.5) * -11%), 0);
+}
+
+html[data-motion] .older-visual[data-live] .mock-shot {
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   Le lien couvre la ligne ; la flèche ne se montre que quand il y a la place
+   -------------------------------------------------------------------------- */
+.older-open {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.older-open .arrow {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .older-row {
+    grid-template-columns: minmax(0, 13fr) minmax(0, 15fr) minmax(0, 14fr) clamp(170px, 14.5vw, 232px) 72px;
+    grid-template-areas: "meta heading gain visual .";
+    grid-template-rows: auto;
+    align-items: center;
+    column-gap: clamp(20px, 2.4vw, 40px);
+    padding: 18px 0;
+  }
+
+  .older-heading,
+  .older-gain {
+    margin-top: 0;
+  }
+
+  .older-heading h3 {
+    font-size: clamp(1.5rem, 0.7rem + 1.3vw, 2.125rem);
+  }
+
+  .older-gain strong {
+    display: block;
+    font-size: clamp(1.5rem, 0.7rem + 1.3vw, 2.125rem);
+    font-weight: 330;
+    line-height: 1.15;
+  }
+
+  .older-open {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .older-open .arrow {
+    display: block;
+    width: 28px;
+    height: 28px;
+    margin-right: 6px;
+    color: var(--accent);
+  }
+}
+
+@media (hover: hover) {
+  .older-heading h3 {
+    transition: color 0.4s var(--ease-out-soft);
+  }
+
+  .older-row:has(.older-open:hover) h3 {
+    color: var(--accent);
+  }
+
+  html[data-motion] .older-heading,
+  html[data-motion] .older-open .arrow,
+  html[data-motion] .older .mock-shot img {
+    transition:
+      translate 0.6s var(--ease-out),
+      scale 0.6s var(--ease-out);
+  }
+
+  html[data-motion] .older-row:has(.older-open:hover) .older-heading {
+    translate: 10px 0;
+  }
+
+  html[data-motion] .older-row:has(.older-open:hover) .arrow {
+    translate: 6px 0;
+  }
+
+  html[data-motion] .older-row:has(.older-open:hover) .mock-shot img {
+    scale: 1.05;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Open source : repliés, comme une question de la FAQ
+   -------------------------------------------------------------------------- */
+.open-source {
+  border-block: 1px solid var(--line-strong);
+}
+
+.open-source summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 72px;
+  list-style: none;
+  font-weight: 600;
+}
+
+.open-source summary::-webkit-details-marker {
+  display: none;
+}
+
+.open-source-mark {
+  position: relative;
+  flex: none;
+  width: 21px;
+  height: 21px;
+  margin-right: 10px;
+}
+
+.open-source-mark::before,
+.open-source-mark::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+
+.open-source-mark::before {
+  top: 10px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.open-source-mark::after {
+  top: 0;
+  left: 10px;
+  width: 1px;
+  height: 100%;
+}
+
+.open-source[open] .open-source-mark {
+  color: var(--accent);
+  rotate: 45deg;
+}
+
+.open-source ul {
+  display: grid;
+  gap: 4px 40px;
+  padding-bottom: 24px;
+}
+
+.open-source li a {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+}
+
+.open-source li a > span {
+  color: var(--ink-2);
+}
+
+.open-source .arrow {
+  color: var(--accent);
+}
+
+@media (min-width: 700px) {
+  .open-source ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1100px) {
+  .open-source ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (hover: hover) {
+  .open-source li a:hover strong {
+    color: var(--accent);
+  }
+
+  html[data-motion] .open-source-mark {
+    transition: rotate 0.5s var(--ease-out);
+  }
+}

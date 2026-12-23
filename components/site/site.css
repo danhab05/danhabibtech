@@ -150,6 +150,14 @@ html[data-menu] .topbar-inner {
   transform: rotate(-45deg);
 }
 
+/* Contraste forcé (Windows) : les fonds sont effacés, les barres du bouton gardent la couleur du texte. */
+@media (forced-colors: active) {
+  .menu-toggle span {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+}
+
 @media (min-width: 900px) {
   .topnav {
     display: flex;

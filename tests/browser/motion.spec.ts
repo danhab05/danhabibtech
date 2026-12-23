@@ -25,9 +25,20 @@ const IDENTITY = /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/;
 
 test("the hero is readable at once, without a preloader", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  // Animation d'entrée courte, en CSS : le titre n'attend pas le JavaScript.
+  // Animation d'entrée courte, en CSS : le titre n'attend pas le JavaScript. Sa durée est lue sur les
+  // animations elles-mêmes (une horloge murale échouerait au hasard sur une machine chargée).
+  const entrance = await page.evaluate(() =>
+    Math.max(
+      0,
+      ...document
+        .querySelector("h1")!
+        .getAnimations({ subtree: true })
+        .map((a) => Number(a.effect!.getComputedTiming().endTime)),
+    ),
+  );
+  expect(entrance).toBeLessThanOrEqual(1800);
   await expect
-    .poll(() => hiddenTexts(page, "h1"), { timeout: 2000 })
+    .poll(() => hiddenTexts(page, "h1"), { timeout: 6000 })
     .toEqual([]);
   await motionReady(page);
   const lcp = await page.evaluate(
@@ -374,6 +385,37 @@ for (const path of ["/", "/projets/onzman"]) {
     expect(Math.abs(animated - (await height()))).toBeLessThanOrEqual(2);
   });
 }
+
+// Lien de campagne ou de réseau social : l'adresse d'arrivée porte des paramètres que les liens n'ont pas.
+test("section links work on a page opened with a tracking parameter", async ({ page }) => {
+  await page.goto("/?utm_source=linkedin");
+  await motionReady(page);
+  await page.getByRole("link", { name: "Explorer nos projets" }).click();
+  await expect(page).toHaveURL(/#projets$/);
+  await expect(page.locator(".curtain")).toHaveAttribute("data-state", "idle");
+  await expect(page.locator("#content")).not.toHaveAttribute("inert");
+  await expect
+    .poll(() => page.locator("#projets").evaluate((el) => Math.abs(el.getBoundingClientRect().top)), {
+      timeout: 6000,
+    })
+    .toBeLessThan(110);
+});
+
+test("going back while the next page is still loading reopens the curtain", async ({ page }) => {
+  // Le serveur ne répond jamais pour les pages projet (préchargement compris).
+  await page.route("**/projets/**", (route) => (route.request().resourceType() === "image" ? route.continue() : undefined));
+  await page.goto("/");
+  await motionReady(page);
+  await page.getByRole("link", { name: "Explorer nos projets" }).click();
+  await expect(page).toHaveURL(/#projets$/);
+  await page.waitForTimeout(1600);
+  await page.locator('.project-card a[href="/projets/onzman"]').evaluate((a: HTMLElement) => a.click());
+  await expect(page.locator(".curtain")).toHaveAttribute("data-state", "cover");
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => history.back());
+  await expect(page.locator(".curtain")).toHaveAttribute("data-state", "idle", { timeout: 5000 });
+  await expect(page.locator("#content")).not.toHaveAttribute("inert");
+});
 
 test("no horizontal overflow at any width, all along the page", async ({
   page,

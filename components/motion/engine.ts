@@ -577,6 +577,8 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
   let navigating = false;
   let aborted = false;
   let arrived: (() => void) | null = null;
+  /** Page que l'on quitte pendant une transition. */
+  let leaving = "";
 
   /** Sous le rideau fermé, ni le clavier ni les lecteurs d'écran n'agissent sur la page cachée. */
   const setInert = (on: boolean) => {
@@ -621,19 +623,21 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
 
   const navigate = async (href: string) => {
     if (navigating) return;
+    const url = new URL(href, location.href);
+    leaving = location.pathname;
     navigating = true;
     aborted = false;
-    const url = new URL(href, location.href);
     setCurtain("cover");
     setInert(true);
     await wait(COVER_MS);
-    if (aborted) {
-      // Retour arrière pendant la fermeture : le visiteur a changé d'avis, on rouvre sans l'emmener.
+    // Retour arrière avant l'arrivée : le visiteur a changé d'avis, on rouvre sans l'emmener.
+    const stay = () => {
       setInert(false);
       prepare();
       update();
       return liftCurtain();
-    }
+    };
+    if (aborted) return stay();
     const landed = new Promise<void>((resolve) => (arrived = resolve));
     push(url.pathname + url.search + url.hash);
     // Réseau en panne : on ne laisse pas le rideau fermé, le navigateur prend le relais.
@@ -641,6 +645,7 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
     await landed;
     clearTimeout(fallback);
     arrived = null;
+    if (aborted) return stay();
     await nextFrame();
     setInert(false);
     prepare();
@@ -654,7 +659,15 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
   };
 
   listen("popstate", () => {
-    if (navigating && !arrived) aborted = true;
+    if (!navigating) return;
+    aborted = true;
+    // La page demandée n'a pas encore répondu : personne d'autre ne rouvrirait le rideau.
+    if (location.pathname === leaving) arrived?.();
+  });
+  // Au clavier, un élément atteint avant d'avoir été révélé se montre tout de suite.
+  listen("focusin", (event) => {
+    const hidden = event.target instanceof Element ? event.target.closest("[data-reveal]") : null;
+    if (hidden && pending.has(hidden)) reveal(hidden);
   });
   // Page ressortie du cache du navigateur (retour arrière après un chargement complet) : jamais de rideau resté fermé.
   listen("pageshow", (event) => {
@@ -695,7 +708,9 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
       if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin) return;
-      if (url.pathname === location.pathname && url.search === location.search) {
+      // Même page, même si l'adresse d'arrivée porte des paramètres (« ?utm_source=… ») que le lien n'a pas :
+      // sans cela, le rideau se fermerait en attendant une autre page qui n'arrive jamais.
+      if (url.pathname === location.pathname && (!url.search || url.search === location.search)) {
         // Le lien (natif ou Next) voit l'événement annulé et laisse la main.
         if (url.hash ? toAnchor(url) : toTop(url)) event.preventDefault();
         return;
