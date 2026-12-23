@@ -41,7 +41,8 @@
 
 /* Chaque mot s'allume quand la progression atteint son rang ; la rampe couvre quatre mots. */
 html[data-motion] .statement .sw {
-  opacity: clamp(0.2, calc(0.2 + (var(--p, 0) * (var(--n) + 4) - var(--i)) * 0.2), 1);
+  /* 0,42 au départ : déjà lisible (contraste 3:1) avant que le défilement n'allume le mot. */
+  opacity: clamp(0.42, calc(0.42 + (var(--p, 0) * (var(--n) + 4) - var(--i)) * 0.145), 1);
 }
 
 html[data-motion] .statement-arc {

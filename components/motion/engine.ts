@@ -174,6 +174,55 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
 
   /* ---------- Tracés SVG : [data-draw] ---------- */
   let draws: SVGGeometryElement[] = [];
+  const drawPen = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  /**
+   * Longueur à l'écran ÷ longueur propre. getPointAtLength coûte cher (0,3 ms par point dans Chrome) :
+   * on ne l'emploie qu'en dernier recours.
+   */
+  const screenRatio = (el: SVGGeometryElement, m: DOMMatrix) => {
+    const sx = Math.hypot(m.a, m.b);
+    const sy = Math.hypot(m.c, m.d);
+    // Agrandi sans être déformé : le rapport est l'échelle elle-même.
+    if (Math.abs(sx - sy) < 1e-4 * sx && Math.abs(m.a * m.c + m.b * m.d) < 1e-4 * sx * sy) return sx;
+    // Un tracé non affiché (display: none) n'a pas de longueur dans certains navigateurs.
+    let length = 0;
+    try {
+      length = el.getTotalLength();
+    } catch {
+      return 0;
+    }
+    if (!(length > 0)) return 0;
+    const d = el.getAttribute("d") ?? "";
+    // Droites et courbes de Bézier : on mesure le tracé déformé d'un coup. Une translation ne change pas
+    // une longueur, donc le même calcul vaut pour les commandes absolues et relatives.
+    if (d && !/[^mlcsqtz\d\s.,+-]/i.test(d)) {
+      drawPen.setAttribute(
+        "d",
+        d.replace(
+          /([+-]?(?:\d+\.?\d*|\.\d+))[\s,]*([+-]?(?:\d+\.?\d*|\.\d+))/g,
+          (_, x, y) => `${x * m.a + y * m.c} ${x * m.b + y * m.d} `,
+        ),
+      );
+      const onScreen = drawPen.getTotalLength();
+      if (onScreen > 0) return onScreen / length;
+    }
+    // Arc déformé : somme de cordes, mesurée de la même façon dans les deux repères (l'erreur s'annule).
+    const STEPS = 32;
+    let onScreen = 0;
+    let own = 0;
+    let last: DOMPoint | null = null;
+    for (let i = 0; i <= STEPS; i++) {
+      const pt = el.getPointAtLength((length * i) / STEPS);
+      if (last) {
+        const dx = pt.x - last.x;
+        const dy = pt.y - last.y;
+        own += Math.hypot(dx, dy);
+        onScreen += Math.hypot(dx * m.a + dy * m.c, dx * m.b + dy * m.d);
+      }
+      last = pt;
+    }
+    return own > 0 ? onScreen / own : 0;
+  };
   /**
    * Un tracé à épaisseur constante (vector-effect: non-scaling-stroke) est dessiné dans le repère de
    * l'écran : ses tirets se comptent en pixels d'écran, alors que pathLength="1" reste rapporté à la
@@ -184,7 +233,8 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
    */
   const drawFit = new WeakMap<SVGGeometryElement, { key: string; k: string }>();
   const fitDraws = () => {
-    for (const el of draws) {
+    // Tout lire, puis tout écrire : alterner forcerait un recalcul des styles par tracé.
+    const factors = draws.map((el) => {
       let k = "1";
       if (getComputedStyle(el).getPropertyValue("vector-effect") === "non-scaling-stroke") {
         const m = el.getCTM();
@@ -193,40 +243,17 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
         if (known && known.key === key) {
           k = known.k;
         } else {
-          // Un tracé non affiché (display: none) n'a pas de longueur dans certains navigateurs.
-          let length = 0;
-          try {
-            length = el.getTotalLength();
-          } catch {
-            length = 0;
-          }
-          if (length > 0 && m) {
-            // Les deux longueurs sont mesurées de la même façon (somme de cordes) : l'erreur d'échantillonnage
-            // s'annule dans le rapport. Le léger surplus (0,2 %) garantit qu'une boucle se ferme et qu'un tracé
-            // à zéro ne laisse rien paraître.
-            const STEPS = 128;
-            let onScreen = 0;
-            let inUserSpace = 0;
-            let last: DOMPoint | null = null;
-            for (let i = 0; i <= STEPS; i++) {
-              const pt = el.getPointAtLength((length * i) / STEPS);
-              if (last) {
-                const dx = pt.x - last.x;
-                const dy = pt.y - last.y;
-                inUserSpace += Math.hypot(dx, dy);
-                onScreen += Math.hypot(dx * m.a + dy * m.c, dx * m.b + dy * m.d);
-              }
-              last = pt;
-            }
-            if (onScreen > 0 && inUserSpace > 0) {
-              k = String(Math.ceil((onScreen / inUserSpace) * 1.002 * 10000) / 10000);
-            }
-          }
+          const ratio = m ? screenRatio(el, m) : 0;
+          // Le léger surplus (0,2 %) garantit qu'une boucle se ferme et qu'un tracé à zéro ne laisse rien paraître.
+          if (ratio > 0) k = String(Math.ceil(ratio * 1.002 * 10000) / 10000);
           drawFit.set(el, { key, k });
         }
       }
-      if (el.style.getPropertyValue("--k") !== k) el.style.setProperty("--k", k);
-    }
+      return k;
+    });
+    draws.forEach((el, i) => {
+      if (el.style.getPropertyValue("--k") !== factors[i]) el.style.setProperty("--k", factors[i]);
+    });
   };
 
   const measure = () => {
@@ -343,6 +370,13 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
       .map((el) => ({ el, top: documentTop(el) }));
   };
   const reveal = (el: Element) => {
+    // Arrivé à l'écran avant son tour : on le découpe avant de le montrer.
+    const queued = splitQueue.findIndex((item) => item.el === el);
+    if (queued >= 0) {
+      const [{ el: text, types }] = splitQueue.splice(queued, 1);
+      splitText(text, types);
+      void text.offsetWidth;
+    }
     el.setAttribute("data-in", "");
     pending.delete(el);
     observer.unobserve(el);
@@ -388,26 +422,42 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
   };
 
   const SPLIT_REVEALS = ["lines", "words", "chars"];
+  /** Textes hors de l'écran, encore à découper. */
+  let splitQueue: { el: HTMLElement; types: string[] }[] = [];
+  let splitTimer = 0;
+  const splitSoon = () => {
+    clearTimeout(splitTimer);
+    if (!splitQueue.length || destroyed) return;
+    splitTimer = window.setTimeout(() => {
+      const next = splitQueue.shift();
+      if (next?.el.isConnected) splitText(next.el, next.types);
+      splitSoon();
+    }, 16);
+  };
+  cleanups.push(() => clearTimeout(splitTimer));
 
   /* ---------- Lecture de la page ---------- */
   /** Révélations : on commence à guetter l'entrée à l'écran des éléments [data-reveal]. */
-  const watchReveals = (instant: boolean) => {
+  const collectReveals = () => {
     pending.clear();
     observer.disconnect();
     document.querySelectorAll("[data-reveal]:not([data-in])").forEach((el) => {
       pending.add(el);
       observer.observe(el);
     });
+  };
+  /** Même chose quand la page est déjà mesurée (rideau qui se lève). */
+  const watchReveals = () => {
+    collectReveals();
     html.setAttribute("data-measuring", "");
     markReveals();
     html.removeAttribute("data-measuring");
-    // Le garde-fou a déjà tout montré (démarrage lent) : ce qui est à l'écran reste en place.
-    if (instant) revealVisible();
   };
 
   /** Découpe les textes et mesure les éléments pilotés par le défilement. */
   const prepare = () => {
     // Texte : on découpe d'abord (cela ne change pas la mise en page).
+    splitQueue.length = 0;
     splits = splits.filter(({ el, split }) => {
       if (el.isConnected) return true;
       split.kill();
@@ -422,8 +472,16 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
           .split(",")
           .map((t) => t.trim())
           .filter((t) => SPLIT_REVEALS.includes(t));
-        if (types.length) splitText(el, types);
+        if (types.length) splitQueue.push({ el, types });
       });
+    // Ce qui est à l'écran ou juste dessous tout de suite, le reste par petites tranches : découper toute la
+    // page d'un coup bloquerait le téléphone au moment où elle s'ouvre.
+    const near = window.innerHeight * 1.5;
+    const boxes = splitQueue.map(({ el }) => el.getBoundingClientRect());
+    const now = splitQueue.filter((_, i) => boxes[i].top < near && boxes[i].bottom > -near);
+    splitQueue = splitQueue.filter((item) => !now.includes(item));
+    now.forEach(({ el, types }) => splitText(el, types));
+    splitSoon();
 
     measured = [...document.querySelectorAll<HTMLElement>("[data-measure]")];
     tiltObserver.disconnect();
@@ -451,8 +509,11 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
   };
 
   const scan = (instant: boolean) => {
+    // Avant la mesure : elle relève aussi la position des éléments à révéler, en une seule passe.
+    collectReveals();
     prepare();
-    watchReveals(instant);
+    // Le garde-fou a déjà tout montré (démarrage lent) : ce qui est à l'écran reste en place.
+    if (instant) revealVisible();
   };
 
   /* ---------- Redimensionnement, polices, images : on remesure ---------- */
@@ -615,7 +676,7 @@ export function createMotion({ push, curtain, cursor, fine }: Options): Motion {
     // Le rideau découvre le haut de la page en dernier : les animations d'arrivée partent à mi-course.
     await wait(REVEAL_MS * 0.42);
     html.removeAttribute("data-hold");
-    watchReveals(false);
+    watchReveals();
     await wait(REVEAL_MS * 0.58);
     setCurtain("idle");
     navigating = false;

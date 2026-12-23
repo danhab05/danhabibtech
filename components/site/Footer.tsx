@@ -65,7 +65,6 @@ export default function Footer() {
         <Link
           className="footer-word"
           href="/"
-          aria-label="Accueil"
           data-scrub="top 100%, bottom 100%"
         >
           <svg
@@ -85,6 +84,10 @@ export default function Footer() {
           <Wordmark brand="novaor" />
           <Wordmark brand="dan" />
           <Star className="footer-star" />
+          <span className="sr-only">
+            <span className="brand-novaor">NovaOr</span>
+            <span className="brand-dan">Dan Habib</span>, accueil
+          </span>
         </Link>
       </div>
     </footer>

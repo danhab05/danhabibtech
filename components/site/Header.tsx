@@ -53,11 +53,12 @@ export default function Header() {
   return (
     <header className="topbar" data-open={open ? "" : undefined}>
       <div className="topbar-inner">
-        <Link href="/" className="logo" aria-label="Accueil" onClick={close}>
+        <Link href="/" className="logo" onClick={close}>
           <span className="brand-novaor">
             <Logo height={48} />
           </span>
           <span className="brand-dan">Dan Habib</span>
+          <span className="sr-only">, accueil</span>
         </Link>
         <nav className="topnav" aria-label="Navigation principale">
           {LINKS.map((l) => (
